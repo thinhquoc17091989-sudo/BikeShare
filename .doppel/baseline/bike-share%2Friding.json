@@ -1,18 +1,18 @@
 {
- "at": "2026-12-12T06:55:18.792Z",
- "head": "62a76a3984b0189566e7de7b756b31d2cf7512fe",
+ "at": "2026-12-12T07:12:19.072Z",
+ "head": "e8bfdd095682095aa251d7d5d2e7b2aaf4c74f9a",
  "files": {
   "bin/seed-docks.js": "575ab8ea9cd6caef",
   "src/billing.js": "990cc6b4c99f3084",
-  "src/dock-network.js": "04fa3c3e45391a4f",
+  "src/dock-network.js": "34d09796e4ebbce3",
   "src/pricing.js": "5f921eb1085fee7c",
   "src/reservations.js": "363e17eed98c88d1",
-  "src/ride-service.js": "3e5e6903104b9aee",
+  "src/ride-service.js": "b6d77a39a737ccad",
   "test/billing.test.js": "1bd4bff36843bf4d",
-  "test/dock-network.test.js": "0505f1a43d6919e1",
+  "test/dock-network.test.js": "b239f2e20d022cc3",
   "test/pricing.test.js": "acce9eac8b572953",
   "test/reservations.test.js": "467d7028dcd0b67c",
-  "test/ride-service.test.js": "2ee1ab29cac5ffdc"
+  "test/ride-service.test.js": "81aa050c9fe3e33b"
  },
  "project": [
   "bin/seed-docks.js",
@@ -43,11 +43,12 @@
   "trace.json"
  ],
  "blocks": {
-  "ride-service": "3cd149a2",
+  "ride-service": "ee396286",
   "reservations": "a0c50b5e",
-  "dock-network": "61534850",
+  "dock-network": "a021b14f",
   "pricing": "0659ccb0",
-  "billing": "52e42ee2"
+  "billing": "52e42ee2",
+  "reservation-settings": "bf64282a"
  },
  "config": true,
  "refs": {

@@ -1,15 +1,15 @@
 {
- "at": "2026-12-12T06:55:17.095Z",
- "head": "62a76a3984b0189566e7de7b756b31d2cf7512fe",
+ "at": "2026-12-12T07:12:17.749Z",
+ "head": "e8bfdd095682095aa251d7d5d2e7b2aaf4c74f9a",
  "files": {
   "bin/server.js": "4eddd79f7bd55d71",
-  "public/status-page.js": "f0ae62d809a61e67",
+  "public/status-page.js": "8eb27906c8941b10",
   "public/technician-page.js": "4e24885f3ba6464b",
   "src/http-api.js": "2bfd3f477e1f6e75",
   "src/maintenance.js": "d70748458f7f6206",
   "test/http-api.test.js": "95ef5b32b2fbb0e0",
   "test/maintenance.test.js": "df9a8faa64c6c056",
-  "test/status-page.test.js": "d3f0645d0cf848a3",
+  "test/status-page.test.js": "721085f718cc6663",
   "test/technician-page.test.js": "abfcdeb913654bca"
  },
  "project": [
@@ -41,7 +41,7 @@
   "trace.json"
  ],
  "blocks": {
-  "status-page": "b7784baa",
+  "status-page": "66ee645b",
   "technician-page": "d017939e",
   "http-api": "d8db1a81",
   "maintenance": "ab05432a"
@@ -80,8 +80,5 @@
   "test/technician-page.test.js": [
    "public/technician-page.js"
   ]
- },
- "built": {
-  "http-api": "9ffed9bfcbcbe115d8e8002b7fc1bc21012389ec"
  }
 }

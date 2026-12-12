@@ -38,7 +38,10 @@
       "R8",
       "R9",
       "R10",
-      "R11"
+      "R11",
+      "R12",
+      "R13",
+      "R14"
     ],
     "codePath": "src/http-api.js",
     "testPath": "test/http-api.test.js",
@@ -46,14 +49,15 @@
       "src/http-api.js",
       "test/http-api.test.js"
     ],
-    "hash": "055a609a"
+    "hash": "f51c2752"
   },
   "maintenance": {
     "id": "maintenance",
     "req": [
       "R1",
       "R6",
-      "R7"
+      "R7",
+      "R14"
     ],
     "codePath": "src/maintenance.js",
     "testPath": "test/maintenance.test.js",
@@ -61,7 +65,7 @@
       "src/maintenance.js",
       "test/maintenance.test.js"
     ],
-    "hash": "9d655453"
+    "hash": "ab05432a"
   },
   "pricing": {
     "id": "pricing",
@@ -116,10 +120,26 @@
     ],
     "hash": "b7784baa"
   },
+  "technician-auth": {
+    "id": "technician-auth",
+    "req": [
+      "R12",
+      "R13"
+    ],
+    "codePath": "src/technician-auth.js",
+    "testPath": "test/technician-auth.test.js",
+    "files": [
+      "src/technician-auth.js",
+      "test/technician-auth.test.js"
+    ],
+    "hash": "e05c5ded"
+  },
   "technician-page": {
     "id": "technician-page",
     "req": [
-      "R7"
+      "R7",
+      "R12",
+      "R13"
     ],
     "codePath": "public/technician-page.js",
     "testPath": "test/technician-page.test.js",
@@ -127,7 +147,7 @@
       "public/technician-page.js",
       "test/technician-page.test.js"
     ],
-    "hash": "826dde1d"
+    "hash": "d017939e"
   },
   "terminal-auth": {
     "id": "terminal-auth",

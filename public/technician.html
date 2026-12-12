@@ -6,13 +6,22 @@
   <link rel="stylesheet" href="status.css">
 </head>
 <body>
-<!-- @doppel:begin block=technician-page req=R7 design=bike-share -->
+<!-- @doppel:begin block=technician-page req=R7,R12,R13 design=bike-share -->
   <h1>Reported slots and bikes</h1>
   <p id="message"></p>
-  <table id="reports">
-    <thead><tr><th>Report</th><th>What</th><th>Where</th><th></th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <section id="login">
+    <form id="login-form">
+      <label>Name <input id="name" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </section>
+  <section id="reports-section" hidden>
+    <table id="reports">
+      <thead><tr><th>Report</th><th>What</th><th>Where</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
   <script src="technician-page.js"></script>
 <!-- @doppel:end block=technician-page -->
 </body>

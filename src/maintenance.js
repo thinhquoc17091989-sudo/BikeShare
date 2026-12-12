@@ -1,6 +1,7 @@
-// @doppel:begin block=maintenance req=R1,R6,R7 design=bike-share
+// @doppel:begin block=maintenance req=R1,R6,R7,R14 design=bike-share
 export class Maintenance {
-  constructor() {
+  constructor({ now = () => Date.now() } = {}) {
+    this.now = now;
     this.reports = new Map();
     this.nextId = 1;
     this.riding = null;
@@ -32,20 +33,27 @@ export class Maintenance {
     return [...this.reports.values()].filter((r) => !r.fixed).map((r) => ({ ...r }));
   }
 
-  // @doppel:req R7 -- mark a report fixed; a slot is reset in the dock network
-  markFixed(id) {
+  // @doppel:req R7,R14 -- mark a report fixed, recording the technician and the time; a slot is reset in the dock network
+  markFixed(id, technician) {
     const r = this.reports.get(id);
     if (!r || r.fixed) return false;
     if (r.kind === 'slot') this.riding?.resetSlot(r.dockId, r.slot);
     else this.riding?.bikeFixed(r.bikeId);
     r.fixed = true;
+    r.fixedBy = technician ?? null;
+    r.fixedAt = this.now();
     return true;
   }
 
-  // @doppel:req R6 -- technician reset request for a slot, from a terminal
-  resetSlot(dockId, slot) {
+  // @doppel:req R14 -- reports already fixed, with who fixed them and when
+  fixedList() {
+    return [...this.reports.values()].filter((r) => r.fixed).map((r) => ({ ...r }));
+  }
+
+  // @doppel:req R6,R14 -- technician reset request for a slot, from a terminal
+  resetSlot(dockId, slot, technician) {
     const open = this.list().find((r) => r.kind === 'slot' && r.dockId === dockId && r.slot === slot);
-    if (open) return this.markFixed(open.id);
+    if (open) return this.markFixed(open.id, technician);
     return Boolean(this.riding?.resetSlot(dockId, slot));
   }
 

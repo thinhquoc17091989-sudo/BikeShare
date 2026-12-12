@@ -5,7 +5,9 @@
   "src/http-api.js": "4251904e7ab3eb49",
   "src/terminal-auth.js": "b5e198f5a9da6d22",
   "test/http-api.test.js": "75281c07cfad55fb",
-  "test/terminal-auth.test.js": "ac29d8fa45ccb954"
+  "test/terminal-auth.test.js": "ac29d8fa45ccb954",
+  "src/technician-auth.js": "bdfc5ef4119cb8f7",
+  "test/technician-auth.test.js": "e5fbbffae5a9769e"
  },
  "project": [
   "bin/seed-docks.js",
@@ -31,11 +33,14 @@
   "test/status-page.test.js",
   "test/technician-page.test.js",
   "test/terminal-auth.test.js",
-  "trace.json"
+  "trace.json",
+  "src/technician-auth.js",
+  "test/technician-auth.test.js"
  ],
  "blocks": {
   "http-api": "02fe1fba",
-  "terminal-auth": "ef37f626"
+  "terminal-auth": "ef37f626",
+  "technician-auth": "e05c5ded"
  },
  "config": true,
  "refs": {
@@ -55,6 +60,13 @@
   ],
   "test/terminal-auth.test.js": [
    "src/terminal-auth.js"
+  ],
+  "src/technician-auth.js": [],
+  "test/technician-auth.test.js": [
+   "src/technician-auth.js"
   ]
+ },
+ "built": {
+  "technician-auth": "36c85f0e64a9ea844bf7e059b35e4f3226a0d94c"
  }
 }

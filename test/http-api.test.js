@@ -1,21 +1,27 @@
-// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11 design=bike-share
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14 design=bike-share
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp, createServer } from '../src/http-api.js';
 import { TerminalAuth, sign } from '../src/terminal-auth.js';
+import { TechnicianAuth, hashPassword } from '../src/technician-auth.js';
 
 const KEY = 'test-key';
 const authEnv = { TERMINAL_KEY_T1: KEY };
+const techEnv = { TECHNICIAN_anna: hashPassword('s3cret') };
 
 // Terminal routes need TLS; tests treat the socket as secure and sign each call.
 async function withServer(fn, { secure = true } = {}) {
   const app = buildApp({ gateway: { async charge() {} } });
   app.dockNetwork.placeBike('D1', 'B1');
   app.billing.registerMember('M1', 'C1');
-  const server = createServer(app, { auth: new TerminalAuth({ env: authEnv }), isSecure: () => secure });
+  const server = createServer(app, { auth: new TerminalAuth({ env: authEnv }), technicianAuth: new TechnicianAuth({ env: techEnv }), isSecure: () => secure });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   let n = 0;
+  const login = async () => {
+    const r = await call('POST', '/api/technician/login', { name: 'anna', password: 's3cret' });
+    return { authorization: `Bearer ${r.body.session}` };
+  };
   const call = async (method, path, body, { signed = true, headers = {} } = {}) => {
     const raw = body === undefined ? undefined : JSON.stringify(body);
     const h = { 'content-type': 'application/json' };
@@ -27,7 +33,7 @@ async function withServer(fn, { secure = true } = {}) {
     return { status: res.status, body: res.headers.get('content-type').includes('json') ? await res.json() : await res.text() };
   };
   try {
-    await fn(call, app);
+    await fn(call, app, login);
   } finally {
     server.close();
   }
@@ -64,22 +70,24 @@ test('reserve through the API refuses a second reservation of the last bike', ()
 }));
 
 // @doppel:req R6,R7 -- reports, technician list and mark fixed
-test('reports are listed and marked fixed', () => withServer(async (call) => {
+test('reports are listed and marked fixed', () => withServer(async (call, app, login) => {
+  const tech = { headers: await login() };
   assert.equal((await call('POST', '/api/reports', { kind: 'bike' })).status, 400);
   const created = await call('POST', '/api/reports', { kind: 'bike', bikeId: 'B1' });
   assert.equal(created.status, 200);
   assert.equal((await call('GET', '/api/reports')).body.length, 1);
-  assert.equal((await call('POST', `/api/reports/${created.body.id}/fixed`)).status, 200);
+  assert.equal((await call('POST', `/api/reports/${created.body.id}/fixed`, undefined, tech)).status, 200);
   assert.equal((await call('GET', '/api/reports')).body.length, 0);
-  assert.equal((await call('POST', `/api/reports/${created.body.id}/fixed`)).status, 404);
+  assert.equal((await call('POST', `/api/reports/${created.body.id}/fixed`, undefined, tech)).status, 404);
 }));
 
 // @doppel:req R6 -- terminal reset of an out-of-order slot
-test('reset request resets an out-of-order slot', () => withServer(async (call, app) => {
+test('reset request resets an out-of-order slot', () => withServer(async (call, app, login) => {
+  const tech = { headers: await login() };
   for (let i = 0; i < 3; i++) app.dockNetwork.lock('D2', 0, 'B9', false);
-  assert.equal((await call('POST', '/api/reset', { dockId: 'D2', slot: 0 })).status, 200);
-  assert.equal((await call('POST', '/api/reset', { dockId: 'D2', slot: 0 })).status, 409);
-  assert.equal((await call('POST', '/api/reset', { dockId: 'D2' })).status, 400);
+  assert.equal((await call('POST', '/api/reset', { dockId: 'D2', slot: 0 }, tech)).status, 200);
+  assert.equal((await call('POST', '/api/reset', { dockId: 'D2', slot: 0 }, tech)).status, 409);
+  assert.equal((await call('POST', '/api/reset', { dockId: 'D2' }, tech)).status, 400);
 }));
 
 // @doppel:req R9,R10 -- unsigned, wrongly signed and replayed terminal requests get 401
@@ -103,4 +111,32 @@ test('terminal routes are refused when the request is not over TLS', () => withS
   assert.equal(r.status, 403);
   assert.equal((await call('GET', '/api/docks')).status, 200);
 }, { secure: false }));
+// @doppel:req R12 -- technician login answers a session or 401
+test('technician login', () => withServer(async (call) => {
+  const ok = await call('POST', '/api/technician/login', { name: 'anna', password: 's3cret' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.name, 'anna');
+  assert.ok(ok.body.session);
+  assert.equal((await call('POST', '/api/technician/login', { name: 'anna', password: 'bad' })).status, 401);
+  assert.equal((await call('POST', '/api/technician/login', {})).status, 401);
+}));
+
+// @doppel:req R13 -- reset and mark fixed need a technician session
+test('reset and mark fixed answer 401 without a valid session', () => withServer(async (call, app) => {
+  for (let i = 0; i < 3; i++) app.dockNetwork.lock('D2', 0, 'B9', false);
+  assert.equal((await call('POST', '/api/reset', { dockId: 'D2', slot: 0 })).status, 401);
+  const bad = { headers: { authorization: 'Bearer nope' } };
+  assert.equal((await call('POST', '/api/reset', { dockId: 'D2', slot: 0 }, bad)).status, 401);
+  const id = app.maintenance.list()[0].id;
+  assert.equal((await call('POST', `/api/reports/${id}/fixed`)).status, 401);
+  assert.equal((await call('POST', `/api/reports/${id}/fixed`, undefined, bad)).status, 401);
+  assert.equal(app.maintenance.list().length, 1);
+}));
+
+// @doppel:req R14 -- the technician's name is recorded when marking fixed
+test('mark fixed records the technician name', () => withServer(async (call, app, login) => {
+  const { body } = await call('POST', '/api/reports', { kind: 'bike', bikeId: 'B1' });
+  await call('POST', `/api/reports/${body.id}/fixed`, undefined, { headers: await login() });
+  assert.equal(app.maintenance.fixedList()[0].fixedBy, 'anna');
+}));
 // @doppel:end block=http-api

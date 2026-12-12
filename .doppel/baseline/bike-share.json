@@ -3,13 +3,13 @@
  "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
  "files": {
   "public/status-page.js": "f0ae62d809a61e67",
-  "public/technician-page.js": "eaf72f96763fa707",
-  "src/http-api.js": "4251904e7ab3eb49",
-  "src/maintenance.js": "2e0f38ab58c5122f",
-  "test/http-api.test.js": "75281c07cfad55fb",
-  "test/maintenance.test.js": "4d89b66c371c0e19",
+  "public/technician-page.js": "4e24885f3ba6464b",
+  "src/http-api.js": "6365fcfd94ac137c",
+  "src/maintenance.js": "d70748458f7f6206",
+  "test/http-api.test.js": "9ba5e53d8adb8664",
+  "test/maintenance.test.js": "df9a8faa64c6c056",
   "test/status-page.test.js": "d3f0645d0cf848a3",
-  "test/technician-page.test.js": "804edc50ffc21954"
+  "test/technician-page.test.js": "abfcdeb913654bca"
  },
  "project": [
   "bin/seed-docks.js",
@@ -39,9 +39,9 @@
  ],
  "blocks": {
   "status-page": "b7784baa",
-  "technician-page": "826dde1d",
-  "http-api": "055a609a",
-  "maintenance": "9d655453"
+  "technician-page": "d017939e",
+  "http-api": "f51c2752",
+  "maintenance": "ab05432a"
  },
  "config": true,
  "refs": {
@@ -53,12 +53,14 @@
    "src/maintenance.js",
    "src/reservations.js",
    "src/ride-service.js",
+   "src/technician-auth.js",
    "src/terminal-auth.js"
   ],
   "src/maintenance.js": [],
   "test/http-api.test.js": [
    "src/dock-network.js",
    "src/http-api.js",
+   "src/technician-auth.js",
    "src/terminal-auth.js"
   ],
   "test/maintenance.test.js": [
@@ -72,5 +74,10 @@
   "test/technician-page.test.js": [
    "public/technician-page.js"
   ]
+ },
+ "built": {
+  "technician-page": "36c85f0e64a9ea844bf7e059b35e4f3226a0d94c",
+  "http-api": "36c85f0e64a9ea844bf7e059b35e4f3226a0d94c",
+  "maintenance": "36c85f0e64a9ea844bf7e059b35e4f3226a0d94c"
  }
 }

@@ -1,0 +1,13 @@
+{
+ "at": "2026-12-12T06:39:33.596Z",
+ "text": "# platform\n\n```mermaid\nflowchart TB\n  browsers[/Operator and technician browsers · Plain HTML and CSS pages with browser JavaScript/]\n  server[Bike share server · Node.js, ES modules, built-in http and https, node --test; state in memory]\n  terminals[[Dock terminals]]\n  gateway[[Payment gateway]]\n  browsers -->|status, reports, technician login · HTTP| server\n  terminals -->|signed unlock, return, reset, broken reports · HTTPS| server\n  server -->|charge · HTTPS| gateway\n```\n\n| Box | Kind | Built with | Holds | Why | Source | Status |\n|---|---|---|---|---|---|---|\n| browsers | client | Plain HTML and CSS pages with browser JavaScript | StatusPage, TechnicianPage | Small pages, no framework | prompt | approved |\n| server | runtime | Node.js, ES modules, built-in http and https, node --test; state in memory | HttpApi, TerminalAuth, TechnicianAuth, Maintenance, Riding | Terminal traffic must use HTTPS; Node's built-in https and crypto cover TLS and HMAC-SHA256 with no new dependency. Terminal keys and the TLS certificate come from the environment. Changed: also holds TechnicianAuth, which uses Node's crypto (scrypt, random tokens) with no new dependency; technician accounts come from the environment and sessions stay in memory | prompt | approved |\n| terminals | external | Card readers and locks at the stations | DockTerminals | Not ours to build; each holds its own signing key | prompt | approved |\n| gateway | external | Outside payment service | PaymentGateway | Not ours to build | prompt | approved |\n",
+ "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+ "request": "Change request BIKE-1: technician login for slot reset and repair fixes. Only signed-in technicians may reset an out-of-order slot and mark a repair item fixed.",
+ "why": "Adds technician login (R12), a 401 check of the technician session on slot reset and mark fixed (R13), and a record of who marked an item fixed and when (R14). New block TechnicianAuth; TechnicianPage, HttpApi and Maintenance change. To keep the overview at 8 blocks, TerminalAuth moves unchanged into a new Access subsystem (bike-share/access) beside TechnicianAuth. The server box now also holds TechnicianAuth.",
+ "approved": {
+  "by": "Thinh Lam",
+  "at": "2026-12-12T06:40:40.937Z",
+  "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "exact": true
+ }
+}

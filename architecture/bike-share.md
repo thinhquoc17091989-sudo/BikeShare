@@ -10,35 +10,35 @@ flowchart TD
   %% detail: bike-share/riding
   Riding[Riding]
   PaymentGateway[[Payment gateway]]
-  %% type: request verifier
-  TerminalAuth[Terminal auth]
-  DockTerminals -->|signed unlock, return, reset, broken reports · HTTPS| HttpApi
+  %% detail: bike-share/access
+  Access[Access]
+  DockTerminals -->|signed unlock, return, reset, broken reports, technician session · HTTPS| HttpApi
   HttpApi -->|accepted or refused · HTTPS| DockTerminals
   StatusPage -->|dock status request · HTTP| HttpApi
   HttpApi -->|free slots, bikes per dock · JSON| StatusPage
-  TechnicianPage -->|list reports, mark fixed · HTTP| HttpApi
-  HttpApi -->|reported slots and bikes · JSON| TechnicianPage
+  TechnicianPage -->|login, list reports, mark fixed with session · HTTP| HttpApi
+  HttpApi -->|session, reported slots and bikes, or refused 401 · JSON| TechnicianPage
   HttpApi -->|unlock, return, reserve, dock status| Riding
   Riding -->|ride result, dock status| HttpApi
-  HttpApi -->|broken slot or bike report, fixed mark| Maintenance
+  HttpApi -->|broken slot or bike report, fixed mark with technician name| Maintenance
   Maintenance -->|report list| HttpApi
   Maintenance -->|slot reset, bike fixed| Riding
   Riding -->|slot out of order| Maintenance
   Riding -->|charge ride · HTTPS| PaymentGateway
-  HttpApi -->|terminal id, method, path, timestamp, nonce, body, signature| TerminalAuth
-  TerminalAuth -->|accepted, or refused 401| HttpApi
+  HttpApi -->|terminal request signature, technician login, technician session to check| Access
+  Access -->|accepted, new session, technician name, or refused 401| HttpApi
 ```
 
 | Element | Responsibility | Requirements | Status |
 |---|---|---|---|
-| DockTerminals | Outside card readers and locks at the stations; send unlock, return, reset requests and broken reports, each signed with the terminal's own key and sent over HTTPS | R6 R9 R11 | approved |
+| DockTerminals | Outside card readers and locks at the stations; send unlock, return, reset requests and broken reports, each signed with the terminal's own key and sent over HTTPS; a technician reset also carries the technician's session | R6 R9 R11 R13 | approved |
 | StatusPage | Shows operators each dock's free slots and bikes (public/index.html with its own stylesheet) | R8 | approved |
-| TechnicianPage | Lists reported slots and bikes and lets a technician mark each one fixed | R7 | approved |
-| HttpApi | Receives HTTP requests with Node's http module, validates them and routes them to Riding and Maintenance; serves the static pages; builds all parts at start-up; serves terminal routes (unlock, return, reset, broken report) over HTTPS only and passes each request to TerminalAuth first, answering 401 when it is refused | R2 R3 R6 R7 R8 R9 R10 R11 | approved |
-| Maintenance | Keeps the in-memory list of reported slots and bikes, records reports and out-of-order slots, marks them fixed and triggers slot resets | R1 R6 R7 | approved |
+| TechnicianPage | Shows a login form first and nothing else until the technician has signed in; then lists reported slots and bikes and lets the technician mark each one fixed, sending the session with every request; shows the login again when the API answers 401 | R7 R12 R13 | approved |
+| HttpApi | Receives HTTP requests with Node's http module, validates them and routes them to Riding and Maintenance; serves the static pages; builds all parts at start-up; serves terminal routes (unlock, return, reset, broken report) over HTTPS only and passes each request to TerminalAuth first, answering 401 when it is refused; serves the technician login and passes the session to TechnicianAuth on slot reset and mark fixed, answering 401 without a valid session and handing the technician's name to Maintenance | R2 R3 R6 R7 R8 R9 R10 R11 R12 R13 R14 | approved |
+| Maintenance | Keeps the in-memory list of reported slots and bikes, records reports and out-of-order slots, marks them fixed and triggers slot resets; records on each fixed item the technician who marked it and the time | R1 R6 R7 R14 | approved |
 | Riding | Subsystem that runs rides, reservations, docks, pricing and billing | R1 R2 R3 R4 R5 | approved |
 | PaymentGateway | Outside gateway that charges the member's payment card | R5 | approved |
-| TerminalAuth | Verifies the HMAC-SHA256 signature of a terminal request (method, path, timestamp, nonce, body) with that terminal's key read from the environment; refuses a missing or wrong signature, a timestamp older than 60 seconds and a nonce already seen within that window | R9 R10 R11 | approved |
+| Access | Subsystem that checks who is calling: verifies dock terminal signatures and technician logins and sessions for the HTTP API | R9 R10 R11 R12 R13 | approved |
 
 | Requirement | Statement |
 |---|---|
@@ -48,8 +48,11 @@ flowchart TD
 | R4 | Pricing: first 30 minutes included, then 0.15 EUR per started minute, capped at 12 EUR per day. |
 | R5 | A ride is charged to the member's payment card when it ends, through the outside payment gateway. |
 | R6 | Dock terminals send unlock, return and technician reset requests and report broken slots or bikes. |
-| R7 | Technicians see the list of reported slots and bikes on a web page and mark each one fixed. |
+| R7 | Signed-in technicians see the list of reported slots and bikes on a web page and mark each one fixed. |
 | R8 | Operators see each dock's free slots and bikes on a status web page; a command-line script seeds the docks for testing. |
 | R9 | Every dock terminal request (card unlock, return, technician reset, broken report) is signed with the terminal's own key using HMAC-SHA256 over method, path, timestamp, nonce and body. |
 | R10 | A terminal request that is unsigned, wrongly signed, older than 60 seconds or a replay of an earlier nonce is refused with 401. |
 | R11 | Terminal traffic uses HTTPS only. Terminal keys come from the environment, never from the repository. |
+| R12 | A technician signs in with a name and password on the Technician page, which shows the login first. Technician accounts come from the environment, never from the repository; a session lasts 8 hours. |
+| R13 | Only a signed-in technician may reset an out-of-order slot or mark a repair item fixed. The HTTP API checks the technician session on both and refuses a request without a valid session with 401. |
+| R14 | Maintenance records who marked a repair item fixed, and when. |

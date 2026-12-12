@@ -1,17 +1,15 @@
 {
- "at": "2026-12-12T06:33:29.269Z",
- "head": "799617708af2daa3eddcba8631d7f2b6fd7b89ca",
+ "at": "2026-12-12T06:40:40.953Z",
+ "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
  "files": {
   "public/status-page.js": "f0ae62d809a61e67",
   "public/technician-page.js": "eaf72f96763fa707",
   "src/http-api.js": "4251904e7ab3eb49",
   "src/maintenance.js": "2e0f38ab58c5122f",
-  "src/terminal-auth.js": "b5e198f5a9da6d22",
   "test/http-api.test.js": "75281c07cfad55fb",
   "test/maintenance.test.js": "4d89b66c371c0e19",
   "test/status-page.test.js": "d3f0645d0cf848a3",
-  "test/technician-page.test.js": "804edc50ffc21954",
-  "test/terminal-auth.test.js": "ac29d8fa45ccb954"
+  "test/technician-page.test.js": "804edc50ffc21954"
  },
  "project": [
   "bin/seed-docks.js",
@@ -43,8 +41,7 @@
   "status-page": "b7784baa",
   "technician-page": "826dde1d",
   "http-api": "055a609a",
-  "maintenance": "9d655453",
-  "terminal-auth": "ef37f626"
+  "maintenance": "9d655453"
  },
  "config": true,
  "refs": {
@@ -59,7 +56,6 @@
    "src/terminal-auth.js"
   ],
   "src/maintenance.js": [],
-  "src/terminal-auth.js": [],
   "test/http-api.test.js": [
    "src/dock-network.js",
    "src/http-api.js",
@@ -75,9 +71,6 @@
   ],
   "test/technician-page.test.js": [
    "public/technician-page.js"
-  ],
-  "test/terminal-auth.test.js": [
-   "src/terminal-auth.js"
   ]
  }
 }

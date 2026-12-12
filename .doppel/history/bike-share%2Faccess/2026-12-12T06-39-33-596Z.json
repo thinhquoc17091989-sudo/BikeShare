@@ -1,0 +1,13 @@
+{
+ "at": "2026-12-12T06:39:33.596Z",
+ "text": "# bike-share/access\n\n```mermaid\nflowchart TD\n  HttpApi[HTTP API]\n  %% type: request verifier\n  TerminalAuth[Terminal auth]\n  %% type: session verifier\n  TechnicianAuth[Technician auth]\n  HttpApi -->|terminal id, method, path, timestamp, nonce, body, signature| TerminalAuth\n  TerminalAuth -->|accepted, or refused 401| HttpApi\n  HttpApi -->|technician name and password, or session to check| TechnicianAuth\n  TechnicianAuth -->|new session, technician name, or refused 401| HttpApi\n```\n\n| Element | Responsibility | Requirements | Status |\n|---|---|---|---|\n| HttpApi |  |  | approved |\n| TerminalAuth | Verifies the HMAC-SHA256 signature of a terminal request (method, path, timestamp, nonce, body) with that terminal's key read from the environment; refuses a missing or wrong signature, a timestamp older than 60 seconds and a nonce already seen within that window | R9 R10 R11 | approved |\n| TechnicianAuth | Checks a technician's name and password against the accounts read from the environment (passwords stored only as salted hashes) and opens a session with a random token held in memory that expires after 8 hours; says whether a presented session is valid and whose it is; refuses an unknown name, a wrong password and a missing, unknown or expired session | R12 R13 | approved |\n",
+ "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+ "request": "Change request BIKE-1: technician login for slot reset and repair fixes. Only signed-in technicians may reset an out-of-order slot and mark a repair item fixed.",
+ "why": "Adds technician login (R12), a 401 check of the technician session on slot reset and mark fixed (R13), and a record of who marked an item fixed and when (R14). New block TechnicianAuth; TechnicianPage, HttpApi and Maintenance change. To keep the overview at 8 blocks, TerminalAuth moves unchanged into a new Access subsystem (bike-share/access) beside TechnicianAuth. The server box now also holds TechnicianAuth.",
+ "approved": {
+  "by": "Thinh Lam",
+  "at": "2026-12-12T06:40:40.958Z",
+  "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "exact": true
+ }
+}

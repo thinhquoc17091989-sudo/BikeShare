@@ -7,14 +7,14 @@
   "src/http-api.js": "4251904e7ab3eb49",
   "src/maintenance.js": "2e0f38ab58c5122f",
   "src/pricing.js": "5f921eb1085fee7c",
-  "src/reservations.js": "42dae20c05471b73",
+  "src/reservations.js": "363e17eed98c88d1",
   "src/ride-service.js": "3e5e6903104b9aee",
   "test/billing.test.js": "1bd4bff36843bf4d",
   "test/dock-network.test.js": "0505f1a43d6919e1",
   "test/http-api.test.js": "75281c07cfad55fb",
   "test/maintenance.test.js": "4d89b66c371c0e19",
   "test/pricing.test.js": "acce9eac8b572953",
-  "test/reservations.test.js": "ddb5bd49e162f1c2",
+  "test/reservations.test.js": "467d7028dcd0b67c",
   "test/ride-service.test.js": "2ee1ab29cac5ffdc"
  },
  "project": [
@@ -105,5 +105,14 @@
    "src/http-api.js",
    "src/ride-service.js"
   ]
+ },
+ "built": {
+  "reservations": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "http-api": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "maintenance": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "ride-service": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "dock-network": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "pricing": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+  "billing": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0"
  }
 }

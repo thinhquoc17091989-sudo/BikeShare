@@ -1,4 +1,4 @@
-// @doppel:begin block=ride-service req=R2,R3 design=bike-share/riding
+// @doppel:begin block=ride-service req=R2,R3,R15 design=bike-share/riding
 import { randomUUID } from 'node:crypto';
 
 export class RideService {
@@ -27,14 +27,14 @@ export class RideService {
     return { accepted: true, rideId: ride.rideId, bikeId: chosen };
   }
 
-  // @doppel:req R2 -- return at any dock with a free slot, then hand the ride to Billing
-  async end({ rideId, dockId, lockOk = true }) {
+  // @doppel:req R2,R15 -- return at any dock with a free slot, pass the battery level on a successful lock, then hand the ride to Billing
+  async end({ rideId, dockId, lockOk = true, battery }) {
     const ride = this.rides.get(rideId);
     if (!ride) return { accepted: false, reason: 'unknown ride' };
     if (!this.dockNetwork.hasDock(dockId)) return { accepted: false, reason: 'unknown dock' };
     const slot = this.dockNetwork.findFreeSlot(dockId);
     if (slot < 0) return { accepted: false, reason: 'no free slot' };
-    const result = this.dockNetwork.lock(dockId, slot, ride.bikeId, lockOk);
+    const result = this.dockNetwork.lock(dockId, slot, ride.bikeId, lockOk, battery);
     if (!result.locked) {
       return { accepted: false, reason: result.outOfOrder ? 'lock failed, slot out of order' : 'lock failed, try again' };
     }

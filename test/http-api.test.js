@@ -1,4 +1,4 @@
-// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14 design=bike-share
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16 design=bike-share
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp, createServer } from '../src/http-api.js';
@@ -138,5 +138,28 @@ test('mark fixed records the technician name', () => withServer(async (call, app
   const { body } = await call('POST', '/api/reports', { kind: 'bike', bikeId: 'B1' });
   await call('POST', `/api/reports/${body.id}/fixed`, undefined, { headers: await login() });
   assert.equal(app.maintenance.fixedList()[0].fixedBy, 'anna');
+}));
+// @doppel:req R15 -- a battery level outside 0 to 100 is refused with 400, on return and on the battery route
+test('refuses a battery level that is not a number from 0 to 100', () => withServer(async (call) => {
+  for (const battery of [-1, 101, '50', null, NaN]) {
+    const r = await call('POST', '/api/battery', { dockId: 'D1', bikeId: 'B1', battery });
+    assert.equal(r.status, 400);
+  }
+  const u = await call('POST', '/api/unlock', { memberId: 'M1', dockId: 'D1' });
+  const bad = await call('POST', '/api/return', { rideId: u.body.rideId, dockId: 'D2', battery: 150 });
+  assert.equal(bad.status, 400);
+  assert.equal((await call('POST', '/api/return', { rideId: u.body.rideId, dockId: 'D2' })).status, 200);
+}));
+
+// @doppel:req R9,R10,R15 -- the battery route is signed like every terminal route
+test('battery report must be signed and goes to Dock network', () => withServer(async (call, app) => {
+  const seen = [];
+  app.dockNetwork.reportBattery = (d, b, level) => { seen.push([d, b, level]); return { ok: true }; };
+  const body = { dockId: 'D1', bikeId: 'B1', battery: 15 };
+  assert.equal((await call('POST', '/api/battery', body, { signed: false })).status, 401);
+  assert.equal((await call('POST', '/api/battery', body)).status, 200);
+  assert.deepEqual(seen, [['D1', 'B1', 15]]);
+  app.dockNetwork.reportBattery = () => ({ ok: false, reason: 'bike not docked' });
+  assert.equal((await call('POST', '/api/battery', body)).status, 409);
 }));
 // @doppel:end block=http-api

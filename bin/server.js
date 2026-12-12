@@ -1,4 +1,4 @@
-// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11 design=bike-share
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R15 design=bike-share
 import { readFileSync } from 'node:fs';
 import { buildApp, createServer, createTlsServer } from '../src/http-api.js';
 

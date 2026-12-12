@@ -1,13 +1,15 @@
-// @doppel:begin block=dock-network req=R1,R2,R8 design=bike-share/riding
+// @doppel:begin block=dock-network req=R1,R2,R8,R15,R16 design=bike-share/riding
 export const DOCK_COUNT = 40;
 export const SLOTS_PER_DOCK = 20;
 export const MAX_LOCK_FAILURES = 3;
+export const LOW_BATTERY_PERCENT = 20;
 
 export class DockNetwork {
   /** @param {{docks?: number, slotsPerDock?: number, onOutOfOrder?: (dockId: string, slot: number) => void}} options */
   constructor({ docks = DOCK_COUNT, slotsPerDock = SLOTS_PER_DOCK, onOutOfOrder = () => {} } = {}) {
     this.onOutOfOrder = onOutOfOrder;
     this.held = new Set();
+    this.batteries = new Map();
     this.docks = new Map();
     for (let n = 1; n <= docks; n++) {
       const slots = Array.from({ length: slotsPerDock }, () => ({ state: 'free', bikeId: null, failures: 0 }));
@@ -71,13 +73,15 @@ export class DockNetwork {
    * Locks a bike into a free slot. A failed lock is counted; the third failure
    * takes the slot out of order until it is reset.
    */
-  lock(dockId, slot, bikeId, lockOk = true) {
+  lock(dockId, slot, bikeId, lockOk = true, battery = undefined) {
     const s = this.docks.get(dockId)?.[slot];
     if (!s || s.state !== 'free') return { locked: false, outOfOrder: false };
     if (lockOk) {
       s.state = 'bike';
       s.bikeId = bikeId;
       s.failures = 0;
+      // @doppel:req R15 -- a successful lock stores the returned bike's battery level
+      if (battery !== undefined) this.batteries.set(bikeId, battery);
       return { locked: true, outOfOrder: false };
     }
     s.failures += 1;
@@ -99,12 +103,20 @@ export class DockNetwork {
     return true;
   }
 
+  // @doppel:req R15 -- a battery report is stored only for a bike docked at that dock
+  reportBattery(dockId, bikeId, battery) {
+    if (!this.docks.has(dockId)) return { ok: false, reason: 'unknown dock' };
+    if (!this.hasBike(dockId, bikeId)) return { ok: false, reason: 'bike not docked' };
+    this.batteries.set(bikeId, battery);
+    return { ok: true };
+  }
+
   /** Bikes keep no state of their own in memory, so a fix only needs acknowledging. */
   bikeFixed(bikeId) {
     return typeof bikeId === 'string' && bikeId.length > 0;
   }
 
-  // @doppel:req R8 -- free slots and bikes per dock
+  // @doppel:req R8,R16 -- free slots, bikes and low-battery bikes (below 20 %) per dock
   status(dockId) {
     const one = (id, slots) => ({
       dockId: id,
@@ -112,6 +124,7 @@ export class DockNetwork {
       freeSlots: slots.filter((x) => x.state === 'free').length,
       bikes: slots.filter((x) => x.state === 'bike').length,
       outOfOrder: slots.filter((x) => x.state === 'out_of_order').length,
+      lowBattery: slots.filter((x) => x.state === 'bike' && this.batteries.get(x.bikeId) < LOW_BATTERY_PERCENT).length,
     });
     if (dockId !== undefined) {
       const slots = this.docks.get(dockId);

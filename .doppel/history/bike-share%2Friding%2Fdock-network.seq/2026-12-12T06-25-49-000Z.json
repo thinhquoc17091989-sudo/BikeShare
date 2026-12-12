@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-12T06:25:49.000Z",
+ "text": "# bike-share/riding/dock-network.seq\n\n```mermaid\nsequenceDiagram\n  participant RideService\n  participant DockNetwork\n  participant Maintenance\n  participant HttpApi\n\n  RideService->>DockNetwork: lock(dockId, slot, bikeId, lockOk)\n  alt lock fails for the third time\n    DockNetwork->>Maintenance: onOutOfOrder(dockId, slot)\n    DockNetwork-->>RideService: locked false, outOfOrder true\n  else lock fails earlier\n    DockNetwork-->>RideService: locked false, outOfOrder false\n  else lock succeeds\n    DockNetwork-->>RideService: locked true\n  end\n\n  Maintenance->>DockNetwork: resetSlot(dockId, slot)\n  DockNetwork-->>Maintenance: true if the slot was out of order\n  Maintenance->>DockNetwork: bikeFixed(bikeId)\n  DockNetwork-->>Maintenance: true if bikeId is a non-empty string\n\n  HttpApi->>DockNetwork: status(dockId)\n  DockNetwork-->>HttpApi: slots, freeSlots, bikes, outOfOrder, or null for an unknown dock\n```\n",
+ "head": "9ffed9bfcbcbe115d8e8002b7fc1bc21012389ec",
+ "approved": {
+  "at": "2026-12-12T06:25:49.000Z",
+  "exact": true
+ }
+}

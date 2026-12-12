@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-12T06:25:49.000Z",
+ "text": "# bike-share/riding/ride-service.seq\n\n```mermaid\nsequenceDiagram\n  participant HttpApi\n  participant RideService\n  participant Reservations\n  participant DockNetwork\n  participant Billing\n\n  HttpApi->>RideService: unlock(memberId, dockId, bikeId)\n  RideService->>DockNetwork: hasDock(dockId)\n  RideService->>Billing: hasCard(memberId)\n  RideService->>Reservations: consume(memberId, dockId, bikeId)\n  Reservations-->>RideService: own / reserved-by-other / none\n  opt no bike chosen\n    RideService->>DockNetwork: findBike(dockId)\n  end\n  RideService->>DockNetwork: release(dockId, bikeId)\n  RideService-->>HttpApi: accepted + rideId, or refusal reason\n\n  HttpApi->>RideService: end(rideId, dockId)\n  RideService->>DockNetwork: hasDock(dockId)\n  RideService->>DockNetwork: findFreeSlot(dockId)\n  RideService->>DockNetwork: lock(dockId, slot, bikeId)\n  alt lock succeeded\n    RideService->>Billing: chargeRide(memberId, rideId, startedAt, endedAt)\n    Billing-->>RideService: fareCents, charged\n    RideService-->>HttpApi: accepted, slot, fareCents, charged\n  else lock failed\n    RideService-->>HttpApi: refused, try again or slot out of order\n  end\n```\n",
+ "head": "9ffed9bfcbcbe115d8e8002b7fc1bc21012389ec",
+ "approved": {
+  "at": "2026-12-12T06:25:49.000Z",
+  "exact": true
+ }
+}

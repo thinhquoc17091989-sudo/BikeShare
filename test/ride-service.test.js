@@ -1,4 +1,4 @@
-// @doppel:begin block=ride-service req=R2,R3 design=bike-share/riding
+// @doppel:begin block=ride-service req=R2,R3,R15 design=bike-share/riding
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp } from '../src/http-api.js';
@@ -61,5 +61,15 @@ test('reserved bike is refused to others and given to the reserver', () => {
   const own = rideService.unlock({ memberId: 'M1', dockId: 'D1' });
   assert.equal(own.accepted, true);
   assert.equal(own.bikeId, 'B1');
+});
+// @doppel:req R15 -- the battery level of a returned bike reaches Dock network when the lock succeeds
+test('return passes the battery level to Dock network', async () => {
+  const { rideService, dockNetwork } = setup();
+  const u = rideService.unlock({ memberId: 'M1', dockId: 'D1' });
+  await rideService.end({ rideId: u.rideId, dockId: 'D2', lockOk: false, battery: 10 });
+  assert.equal(dockNetwork.status('D2').lowBattery, 0);
+  const r = await rideService.end({ rideId: u.rideId, dockId: 'D2', battery: 10 });
+  assert.equal(r.accepted, true);
+  assert.equal(dockNetwork.status('D2').lowBattery, 1);
 });
 // @doppel:end block=ride-service

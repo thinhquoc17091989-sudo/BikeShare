@@ -1,4 +1,4 @@
-// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14 design=bike-share
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16 design=bike-share
 import http from 'node:http';
 import https from 'node:https';
 import { readFile } from 'node:fs/promises';
@@ -50,8 +50,11 @@ function parseJson(raw) {
   return value;
 }
 
-// @doppel:req R6,R9,R11 -- routes the dock terminals call; signed and HTTPS only
-const TERMINAL_ROUTES = new Set(['POST /api/unlock', 'POST /api/return', 'POST /api/reset', 'POST /api/reports']);
+// @doppel:req R6,R9,R11,R15 -- routes the dock terminals call; signed and HTTPS only
+const TERMINAL_ROUTES = new Set(['POST /api/unlock', 'POST /api/return', 'POST /api/reset', 'POST /api/reports', 'POST /api/battery']);
+
+// @doppel:req R15 -- a battery level is a number from 0 to 100
+const isBattery = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
 
 // @doppel:req R13 -- the technician session travels as a bearer token; no valid session means 401
 function technicianFrom(req, technicianAuth) {
@@ -135,13 +138,22 @@ export function createHandler(app = buildApp(), { auth = new TerminalAuth(), tec
           }
           case '/api/return': {
             if (!isStr(body.rideId) || !isStr(body.dockId)) return send(res, 400, { accepted: false, reason: 'rideId and dockId required' });
-            const r = await rideService.end({ rideId: body.rideId, dockId: body.dockId, lockOk: body.lockOk !== false });
+            // @doppel:req R15 -- optional battery level on return; outside 0 to 100 is refused with 400
+            if (body.battery !== undefined && !isBattery(body.battery)) return send(res, 400, { accepted: false, reason: 'battery must be a number from 0 to 100' });
+            const r = await rideService.end({ rideId: body.rideId, dockId: body.dockId, lockOk: body.lockOk !== false, battery: body.battery });
             return send(res, r.accepted ? 200 : 409, r);
           }
           case '/api/reserve': {
             if (!isStr(body.memberId) || !isStr(body.dockId)) return send(res, 400, { accepted: false, reason: 'memberId and dockId required' });
             const r = reservations.reserve(body);
             return send(res, r.ok ? 200 : 409, { accepted: r.ok, ...r });
+          }
+          // @doppel:req R15,R16 -- signed battery report for a docked bike goes to Dock network
+          case '/api/battery': {
+            if (!isStr(body.dockId) || !isStr(body.bikeId)) return send(res, 400, { accepted: false, reason: 'dockId and bikeId required' });
+            if (!isBattery(body.battery)) return send(res, 400, { accepted: false, reason: 'battery must be a number from 0 to 100' });
+            const r = dockNetwork.reportBattery(body.dockId, body.bikeId, body.battery);
+            return send(res, r.ok ? 200 : 409, r.ok ? { accepted: true } : { accepted: false, reason: r.reason });
           }
           // @doppel:req R6 -- terminal reset and broken reports go to Maintenance
           case '/api/reset': {

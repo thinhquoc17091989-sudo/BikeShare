@@ -2,12 +2,12 @@
  "at": "2026-12-12T06:55:17.095Z",
  "head": "62a76a3984b0189566e7de7b756b31d2cf7512fe",
  "files": {
-  "bin/server.js": "952120b5c367a6cf",
+  "bin/server.js": "4eddd79f7bd55d71",
   "public/status-page.js": "f0ae62d809a61e67",
   "public/technician-page.js": "4e24885f3ba6464b",
-  "src/http-api.js": "6365fcfd94ac137c",
+  "src/http-api.js": "2bfd3f477e1f6e75",
   "src/maintenance.js": "d70748458f7f6206",
-  "test/http-api.test.js": "9ba5e53d8adb8664",
+  "test/http-api.test.js": "95ef5b32b2fbb0e0",
   "test/maintenance.test.js": "df9a8faa64c6c056",
   "test/status-page.test.js": "d3f0645d0cf848a3",
   "test/technician-page.test.js": "abfcdeb913654bca"
@@ -43,7 +43,7 @@
  "blocks": {
   "status-page": "b7784baa",
   "technician-page": "d017939e",
-  "http-api": "f51c2752",
+  "http-api": "d8db1a81",
   "maintenance": "ab05432a"
  },
  "config": true,
@@ -80,5 +80,8 @@
   "test/technician-page.test.js": [
    "public/technician-page.js"
   ]
+ },
+ "built": {
+  "http-api": "9ffed9bfcbcbe115d8e8002b7fc1bc21012389ec"
  }
 }

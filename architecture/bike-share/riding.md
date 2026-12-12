@@ -5,8 +5,11 @@ flowchart TD
   HttpApi[HTTP API]
   Maintenance[Maintenance]
   PaymentGateway[[Payment gateway]]
+  %% detail: bike-share/riding/ride-service.activity
   RideService[Ride service]
+  %% detail: bike-share/riding/reservations.activity
   Reservations[Reservations]
+  %% detail: bike-share/riding/dock-network.state
   DockNetwork[Dock network]
   Pricing[Pricing]
   Billing[Billing]
@@ -31,8 +34,8 @@ flowchart TD
 | HttpApi |  |  | approved |
 | Maintenance |  |  | approved |
 | PaymentGateway |  |  | approved |
-| RideService | Unlocks a bike for a member with a card, refuses a bike reserved by another member, ends a ride at a dock with a free slot and hands the ended ride to Billing | R2 R3 | approved |
-| Reservations | Holds a bike at a dock for one member for 10 minutes, rejects other members' unlocks and expires unused reservations | R3 | approved |
-| DockNetwork | Holds the 40 docks of up to 20 slots in memory; each slot is free, holding a bike or out of order; counts lock failures and takes a slot out of order after three until reset; reports free slots and bikes; seeded by bin/seed-docks.js | R1 R2 R8 | approved |
+| RideService | Unlocks a bike for a member with a card, refuses a bike reserved by another member, ends a ride at a dock with a free slot and hands the ended ride to Billing | R2 R3 | modified |
+| Reservations | Holds a bike at a dock for one member for 10 minutes, rejects other members' unlocks and expires unused reservations | R3 | modified |
+| DockNetwork | Holds the 40 docks of up to 20 slots in memory; each slot is free, holding a bike or out of order; counts lock failures and takes a slot out of order after three until reset; reports free slots and bikes; seeded by bin/seed-docks.js | R1 R2 R8 | modified |
 | Pricing | Computes a fare: 30 minutes included, 0.15 EUR per started minute after, capped at 12 EUR per member per day | R4 | approved |
 | Billing | Keeps each member's account and card and day totals, asks Pricing for the fare and charges the card through the payment gateway when a ride ends | R4 R5 | approved |

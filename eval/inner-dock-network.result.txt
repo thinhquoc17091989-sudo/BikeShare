@@ -1,0 +1,4 @@
+behaviour, exit 0 in 42 s
+architecture/bike-share/riding/dock-network.seq.md
+architecture/bike-share/riding/dock-network.state.md
+opens into: bike-share/riding/dock-network.state

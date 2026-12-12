@@ -1,0 +1,4 @@
+behaviour, exit 0 in 43 s
+architecture/bike-share/riding/ride-service.activity.md
+architecture/bike-share/riding/ride-service.seq.md
+opens into: bike-share/riding/ride-service.activity

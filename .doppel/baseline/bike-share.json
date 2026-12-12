@@ -1,6 +1,6 @@
 {
- "at": "2026-12-12T06:45:28.490Z",
- "head": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6",
+ "at": "2026-12-12T06:55:17.095Z",
+ "head": "62a76a3984b0189566e7de7b756b31d2cf7512fe",
  "files": {
   "bin/server.js": "952120b5c367a6cf",
   "public/status-page.js": "f0ae62d809a61e67",
@@ -80,11 +80,5 @@
   "test/technician-page.test.js": [
    "public/technician-page.js"
   ]
- },
- "built": {
-  "status-page": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6",
-  "technician-page": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6",
-  "http-api": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6",
-  "maintenance": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6"
  }
 }

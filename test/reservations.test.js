@@ -1,15 +1,17 @@
-// @doppel:begin block=reservations req=R3 design=bike-share/riding
+// @doppel:begin block=reservations req=R3,R17 design=bike-share/riding
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DockNetwork } from '../src/dock-network.js';
+import { ReservationSettings } from '../src/reservation-settings.js';
 import { Reservations, RESERVATION_MS } from '../src/reservations.js';
 
 function setup() {
   const clock = { t: 0 };
   const dockNetwork = new DockNetwork({ docks: 1, slotsPerDock: 3 });
   dockNetwork.placeBike('D1', 'B1');
-  const reservations = new Reservations({ dockNetwork, now: () => clock.t });
-  return { clock, dockNetwork, reservations };
+  const reservationSettings = new ReservationSettings({ dockNetwork });
+  const reservations = new Reservations({ dockNetwork, reservationSettings, now: () => clock.t });
+  return { clock, dockNetwork, reservations, reservationSettings };
 }
 
 // @doppel:req R3 -- reserve a bike for 15 minutes
@@ -46,4 +48,15 @@ test('reserve fails when no bike is free', () => {
   reservations.reserve({ memberId: 'M1', dockId: 'D1' });
   assert.equal(reservations.reserve({ memberId: 'M2', dockId: 'D1' }).ok, false);
 });
+// @doppel:req R17 -- hold lasts the dock's minutes, read when the reservation is made
+test('hold uses the dock setting and keeps its expiry when the setting changes', () => {
+  const { reservations, reservationSettings, clock } = setup();
+  reservationSettings.set('D1', 5);
+  const r = reservations.reserve({ memberId: 'M1', dockId: 'D1' });
+  assert.equal(r.reservation.expiresAt, 5 * 60 * 1000);
+  reservationSettings.set('D1', 60);
+  clock.t = 5 * 60 * 1000;
+  assert.equal(reservations.consume({ memberId: 'M1', dockId: 'D1' }).status, 'none');
+});
+
 // @doppel:end block=reservations

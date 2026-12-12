@@ -1,4 +1,4 @@
-// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16 design=bike-share
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17 design=bike-share
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp, createServer } from '../src/http-api.js';
@@ -161,5 +161,23 @@ test('battery report must be signed and goes to Dock network', () => withServer(
   assert.deepEqual(seen, [['D1', 'B1', 15]]);
   app.dockNetwork.reportBattery = () => ({ ok: false, reason: 'bike not docked' });
   assert.equal((await call('POST', '/api/battery', body)).status, 409);
+}));
+// @doppel:req R17 -- read, set and clear reservation minutes per dock; writes need a technician session
+test('reservation minutes per dock', () => withServer(async (call, app, login) => {
+  const path = '/api/docks/D1/reservation-minutes';
+  assert.deepEqual((await call('GET', path)).body, { dockId: 'D1', minutes: 15 });
+  assert.equal((await call('GET', '/api/docks/D99/reservation-minutes')).status, 404);
+  assert.equal((await call('PUT', path, { minutes: 30 })).status, 401);
+  assert.equal((await call('DELETE', path)).status, 401);
+  const auth = await login();
+  assert.equal((await call('PUT', path, { minutes: 0 }, { headers: auth })).status, 400);
+  assert.equal((await call('PUT', path, { minutes: 121 }, { headers: auth })).status, 400);
+  assert.equal((await call('PUT', path, { minutes: 2.5 }, { headers: auth })).status, 400);
+  assert.equal((await call('PUT', path, { minutes: '10' }, { headers: auth })).status, 400);
+  assert.equal((await call('PUT', '/api/docks/D99/reservation-minutes', { minutes: 10 }, { headers: auth })).status, 404);
+  assert.equal((await call('PUT', path, { minutes: 30 }, { headers: auth })).status, 200);
+  assert.equal((await call('GET', path)).body.minutes, 30);
+  assert.equal((await call('DELETE', path, undefined, { headers: auth })).status, 200);
+  assert.equal((await call('GET', path)).body.minutes, 15);
 }));
 // @doppel:end block=http-api

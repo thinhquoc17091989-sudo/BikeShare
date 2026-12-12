@@ -12,7 +12,9 @@
   "test/dock-network.test.js": "b239f2e20d022cc3",
   "test/pricing.test.js": "acce9eac8b572953",
   "test/reservations.test.js": "467d7028dcd0b67c",
-  "test/ride-service.test.js": "81aa050c9fe3e33b"
+  "test/ride-service.test.js": "81aa050c9fe3e33b",
+  "src/reservation-settings.js": "22f2e5679913b5cb",
+  "test/reservation-settings.test.js": "78fae6b8c173c147"
  },
  "project": [
   "bin/seed-docks.js",
@@ -40,7 +42,9 @@
   "test/technician-auth.test.js",
   "test/technician-page.test.js",
   "test/terminal-auth.test.js",
-  "trace.json"
+  "trace.json",
+  "src/reservation-settings.js",
+  "test/reservation-settings.test.js"
  ],
  "blocks": {
   "ride-service": "ee396286",
@@ -87,6 +91,16 @@
    "src/dock-network.js",
    "src/http-api.js",
    "src/ride-service.js"
+  ],
+  "src/reservation-settings.js": [
+   "src/dock-network.js"
+  ],
+  "test/reservation-settings.test.js": [
+   "src/dock-network.js",
+   "src/reservation-settings.js"
   ]
+ },
+ "built": {
+  "reservation-settings": "b69cf553d10fd11f6815343a9427fe05b01e0085"
  }
 }

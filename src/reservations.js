@@ -1,9 +1,12 @@
-// @doppel:begin block=reservations req=R3 design=bike-share/riding
-export const RESERVATION_MS = 15 * 60 * 1000;
+import { DEFAULT_RESERVATION_MINUTES } from './reservation-settings.js';
+
+// @doppel:begin block=reservations req=R3,R17 design=bike-share/riding
+export const RESERVATION_MS = DEFAULT_RESERVATION_MINUTES * 60 * 1000;
 
 export class Reservations {
-  constructor({ dockNetwork, now = () => Date.now() }) {
+  constructor({ dockNetwork, reservationSettings, now = () => Date.now() }) {
     this.dockNetwork = dockNetwork;
+    this.reservationSettings = reservationSettings;
     this.now = now;
     this.byBike = new Map();
   }
@@ -19,7 +22,13 @@ export class Reservations {
     }
   }
 
-  // @doppel:req R3 -- reserve a bike at a dock for 15 minutes
+  // @doppel:req R17 -- minutes come from Reservation settings when the reservation is made
+  holdMs(dockId) {
+    const minutes = this.reservationSettings ? this.reservationSettings.get(dockId) : DEFAULT_RESERVATION_MINUTES;
+    return minutes * 60 * 1000;
+  }
+
+  // @doppel:req R3,R17 -- reserve a bike at a dock for the dock's minutes (15 by default), read now
   reserve({ memberId, dockId }) {
     this.expire();
     if (!this.dockNetwork.hasDock(dockId)) return { ok: false, reason: 'unknown dock' };
@@ -28,7 +37,7 @@ export class Reservations {
     }
     const bikeId = this.dockNetwork.findBike(dockId);
     if (!bikeId || !this.dockNetwork.hold(dockId, bikeId)) return { ok: false, reason: 'no bike available' };
-    const reservation = { memberId, dockId, bikeId, expiresAt: this.now() + RESERVATION_MS };
+    const reservation = { memberId, dockId, bikeId, expiresAt: this.now() + this.holdMs(dockId) };
     this.byBike.set(bikeId, reservation);
     return { ok: true, reservation: { ...reservation } };
   }

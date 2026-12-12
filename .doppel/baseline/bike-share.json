@@ -5,9 +5,9 @@
   "bin/server.js": "4eddd79f7bd55d71",
   "public/status-page.js": "8eb27906c8941b10",
   "public/technician-page.js": "4e24885f3ba6464b",
-  "src/http-api.js": "2bfd3f477e1f6e75",
+  "src/http-api.js": "edf105c0bbe839ee",
   "src/maintenance.js": "d70748458f7f6206",
-  "test/http-api.test.js": "95ef5b32b2fbb0e0",
+  "test/http-api.test.js": "2c44053603bd3a13",
   "test/maintenance.test.js": "df9a8faa64c6c056",
   "test/status-page.test.js": "721085f718cc6663",
   "test/technician-page.test.js": "abfcdeb913654bca"
@@ -43,7 +43,7 @@
  "blocks": {
   "status-page": "66ee645b",
   "technician-page": "d017939e",
-  "http-api": "d8db1a81",
+  "http-api": "975e48db",
   "maintenance": "ab05432a"
  },
  "config": true,
@@ -57,6 +57,7 @@
    "src/billing.js",
    "src/dock-network.js",
    "src/maintenance.js",
+   "src/reservation-settings.js",
    "src/reservations.js",
    "src/ride-service.js",
    "src/technician-auth.js",
@@ -80,5 +81,8 @@
   "test/technician-page.test.js": [
    "public/technician-page.js"
   ]
+ },
+ "built": {
+  "http-api": "b69cf553d10fd11f6815343a9427fe05b01e0085"
  }
 }

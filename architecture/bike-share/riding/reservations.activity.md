@@ -19,8 +19,8 @@ flowchart TD
   %% at: if (!bikeId || !this.dockNetwork.hold(dockId, bikeId)) return { ok: false, reason: 'no bike available' };
   BikeHeld{Bike found and held?}
   %% id: store-reservation
-  %% at: const reservation = { memberId, dockId, bikeId, expiresAt: this.now() + RESERVATION_MS };
-  Store[Store reservation, expires in 15 minutes]
+  %% at: const reservation = { memberId, dockId, bikeId, expiresAt: this.now() + this.holdMs(dockId) };
+  Store[Store reservation, expires in the dock's minutes, 15 by default]
   %% id: refuse-dock
   %% at: if (!this.dockNetwork.hasDock(dockId)) return { ok: false, reason: 'unknown dock' };
   RefuseDock[Refuse: unknown dock]

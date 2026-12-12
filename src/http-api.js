@@ -1,4 +1,4 @@
-// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16 design=bike-share
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17 design=bike-share
 import http from 'node:http';
 import https from 'node:https';
 import { readFile } from 'node:fs/promises';
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { DockNetwork } from './dock-network.js';
 import { Maintenance } from './maintenance.js';
 import { Reservations } from './reservations.js';
+import { ReservationSettings } from './reservation-settings.js';
 import { Billing } from './billing.js';
 import { RideService } from './ride-service.js';
 import { TerminalAuth } from './terminal-auth.js';
@@ -23,10 +24,11 @@ export function buildApp({ gateway, now } = {}) {
     resetSlot: (d, s) => dockNetwork.resetSlot(d, s),
     bikeFixed: (b) => dockNetwork.bikeFixed(b),
   });
-  const reservations = new Reservations({ dockNetwork, now });
+  const reservationSettings = new ReservationSettings({ dockNetwork });
+  const reservations = new Reservations({ dockNetwork, now, reservationSettings });
   const billing = new Billing(gateway ? { gateway } : {});
   const rideService = new RideService({ dockNetwork, reservations, billing, now });
-  return { maintenance, dockNetwork, reservations, billing, rideService };
+  return { maintenance, dockNetwork, reservations, reservationSettings, billing, rideService };
 }
 
 function send(res, status, body) {
@@ -82,12 +84,35 @@ async function serveStatic(pathname, res) {
  * isSecure can be replaced in tests; by default it checks the socket is TLS.
  */
 export function createHandler(app = buildApp(), { auth = new TerminalAuth(), technicianAuth = new TechnicianAuth(), isSecure = (req) => Boolean(req.socket.encrypted) } = {}) {
-  const { maintenance, dockNetwork, reservations, rideService } = app;
+  const { maintenance, dockNetwork, reservations, reservationSettings, rideService } = app;
   return async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
       const route = `${req.method} ${path}`;
+
+      // @doppel:req R17 -- read, set and clear a dock's reservation minutes; set and clear need a technician session
+      const minutesRoute = /^\/api\/docks\/([^/]+)\/reservation-minutes$/.exec(path);
+      if (minutesRoute) {
+        const dockId = decodeURIComponent(minutesRoute[1]);
+        if (req.method === 'GET') {
+          return dockNetwork.hasDock(dockId)
+            ? send(res, 200, { dockId, minutes: reservationSettings.get(dockId) })
+            : send(res, 404, { error: 'unknown dock' });
+        }
+        if (req.method === 'PUT' || req.method === 'DELETE') {
+          const tech = technicianFrom(req, technicianAuth);
+          if (!tech.ok) return send(res, 401, { error: tech.reason });
+          if (req.method === 'DELETE') {
+            const r = reservationSettings.clear(dockId);
+            return r.ok ? send(res, 200, { dockId, minutes: r.minutes }) : send(res, 404, { error: r.reason });
+          }
+          const body = parseJson(await readRaw(req));
+          if (!dockNetwork.hasDock(dockId)) return send(res, 404, { error: 'unknown dock' });
+          const r = reservationSettings.set(dockId, body.minutes);
+          return r.ok ? send(res, 200, { dockId, minutes: r.minutes }) : send(res, 400, { error: r.reason });
+        }
+      }
 
       // @doppel:req R8 -- dock status for the status page
       if (route === 'GET /api/docks') return send(res, 200, dockNetwork.status());

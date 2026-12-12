@@ -6,6 +6,7 @@ sequenceDiagram
   participant RideService
   participant Reservations
   participant DockNetwork
+  participant ReservationSettings
 
   HttpApi->>Reservations: reserve(memberId, dockId)
   Reservations->>Reservations: expire()
@@ -21,7 +22,9 @@ sequenceDiagram
     alt no bike or hold failed
       Reservations-->>HttpApi: refused, no bike available
     else held
-      Reservations-->>HttpApi: ok + reservation (expires in 15 minutes)
+      Reservations->>ReservationSettings: get(dockId)
+      ReservationSettings-->>Reservations: minutes, or 15
+      Reservations-->>HttpApi: ok + reservation (expires in the dock's minutes)
     end
   end
 

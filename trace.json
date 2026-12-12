@@ -45,7 +45,8 @@
       "R13",
       "R14",
       "R15",
-      "R16"
+      "R16",
+      "R17"
     ],
     "codePath": "src/http-api.js",
     "testPath": "test/http-api.test.js",
@@ -53,7 +54,7 @@
       "src/http-api.js",
       "test/http-api.test.js"
     ],
-    "hash": "d8db1a81"
+    "hash": "975e48db"
   },
   "maintenance": {
     "id": "maintenance",
@@ -84,10 +85,25 @@
     ],
     "hash": "0659ccb0"
   },
+  "reservation-settings": {
+    "id": "reservation-settings",
+    "req": [
+      "R3",
+      "R17"
+    ],
+    "codePath": "src/reservation-settings.js",
+    "testPath": "test/reservation-settings.test.js",
+    "files": [
+      "src/reservation-settings.js",
+      "test/reservation-settings.test.js"
+    ],
+    "hash": "bf64282a"
+  },
   "reservations": {
     "id": "reservations",
     "req": [
-      "R3"
+      "R3",
+      "R17"
     ],
     "codePath": "src/reservations.js",
     "testPath": "test/reservations.test.js",
@@ -95,7 +111,7 @@
       "src/reservations.js",
       "test/reservations.test.js"
     ],
-    "hash": "a0c50b5e"
+    "hash": "26385720"
   },
   "ride-service": {
     "id": "ride-service",

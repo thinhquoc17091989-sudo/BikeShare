@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-12T06:37:37.000Z",
+ "text": "# bike-share/riding/reservations.seq\n\n```mermaid\nsequenceDiagram\n  participant HttpApi\n  participant RideService\n  participant Reservations\n  participant DockNetwork\n\n  HttpApi->>Reservations: reserve(memberId, dockId)\n  Reservations->>Reservations: expire()\n  loop each reservation past its expiry\n    Reservations->>DockNetwork: releaseHold(bikeId)\n  end\n  Reservations->>DockNetwork: hasDock(dockId)\n  alt unknown dock, member already holds one\n    Reservations-->>HttpApi: refused, reason\n  else dock known\n    Reservations->>DockNetwork: findBike(dockId)\n    Reservations->>DockNetwork: hold(dockId, bikeId)\n    alt no bike or hold failed\n      Reservations-->>HttpApi: refused, no bike available\n    else held\n      Reservations-->>HttpApi: ok + reservation (expires in 15 minutes)\n    end\n  end\n\n  RideService->>Reservations: consume(memberId, dockId, bikeId)\n  Reservations->>Reservations: expire()\n  loop each reservation past its expiry\n    Reservations->>DockNetwork: releaseHold(bikeId)\n  end\n  alt member's own reservation at the dock\n    Reservations->>DockNetwork: releaseHold(bikeId)\n    Reservations-->>RideService: own + bikeId\n  else bike reserved by another member\n    Reservations-->>RideService: reserved-by-other\n  else\n    Reservations-->>RideService: none\n  end\n```\n",
+ "head": "b69cf553d10fd11f6815343a9427fe05b01e0085",
+ "approved": {
+  "at": "2026-12-12T06:37:37.000Z",
+  "exact": true
+ }
+}

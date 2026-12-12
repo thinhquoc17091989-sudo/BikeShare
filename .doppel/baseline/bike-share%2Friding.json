@@ -1,17 +1,17 @@
 {
- "at": "2026-12-12T06:27:27.459Z",
- "head": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
+ "at": "2026-12-12T06:33:29.276Z",
+ "head": "799617708af2daa3eddcba8631d7f2b6fd7b89ca",
  "files": {
   "src/billing.js": "990cc6b4c99f3084",
   "src/dock-network.js": "04fa3c3e45391a4f",
-  "src/http-api.js": "b7ed89c6b78ae6bd",
+  "src/http-api.js": "4251904e7ab3eb49",
   "src/maintenance.js": "2e0f38ab58c5122f",
   "src/pricing.js": "5f921eb1085fee7c",
   "src/reservations.js": "42dae20c05471b73",
   "src/ride-service.js": "3e5e6903104b9aee",
   "test/billing.test.js": "1bd4bff36843bf4d",
   "test/dock-network.test.js": "0505f1a43d6919e1",
-  "test/http-api.test.js": "afc9b3c3d53b0017",
+  "test/http-api.test.js": "75281c07cfad55fb",
   "test/maintenance.test.js": "4d89b66c371c0e19",
   "test/pricing.test.js": "acce9eac8b572953",
   "test/reservations.test.js": "ddb5bd49e162f1c2",
@@ -30,6 +30,7 @@
   "src/pricing.js",
   "src/reservations.js",
   "src/ride-service.js",
+  "src/terminal-auth.js",
   "test/billing.test.js",
   "test/dock-network.test.js",
   "test/http-api.test.js",
@@ -39,6 +40,7 @@
   "test/ride-service.test.js",
   "test/status-page.test.js",
   "test/technician-page.test.js",
+  "test/terminal-auth.test.js",
   "trace.json"
  ],
  "blocks": {
@@ -63,7 +65,8 @@
    "src/dock-network.js",
    "src/maintenance.js",
    "src/reservations.js",
-   "src/ride-service.js"
+   "src/ride-service.js",
+   "src/terminal-auth.js"
   ],
   "src/maintenance.js": [],
   "src/pricing.js": [],
@@ -82,7 +85,8 @@
   ],
   "test/http-api.test.js": [
    "src/dock-network.js",
-   "src/http-api.js"
+   "src/http-api.js",
+   "src/terminal-auth.js"
   ],
   "test/maintenance.test.js": [
    "src/dock-network.js",
@@ -101,14 +105,5 @@
    "src/http-api.js",
    "src/ride-service.js"
   ]
- },
- "built": {
-  "http-api": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
-  "maintenance": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
-  "ride-service": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
-  "reservations": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
-  "dock-network": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
-  "pricing": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
-  "billing": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa"
  }
 }

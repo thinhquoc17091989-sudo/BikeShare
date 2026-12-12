@@ -44,7 +44,7 @@ flowchart TD
 |---|---|
 | R1 | A dock has up to 20 slots; each slot is free, holding a bike, or out of order. A slot that fails to lock three times goes out of order until a technician resets it. |
 | R2 | A member unlocks a bike at a dock with their card, rides, and returns it at any dock with a free slot. |
-| R3 | A member can reserve a bike at a dock for 10 minutes; other members cannot unlock it, and an unused reservation expires. |
+| R3 | A member can reserve a bike at a dock for 15 minutes; other members cannot unlock it, and an unused reservation expires. |
 | R4 | Pricing: first 30 minutes included, then 0.15 EUR per started minute, capped at 12 EUR per day. |
 | R5 | A ride is charged to the member's payment card when it ends, through the outside payment gateway. |
 | R6 | Dock terminals send unlock, return and technician reset requests and report broken slots or bikes. |

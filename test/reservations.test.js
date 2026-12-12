@@ -12,11 +12,12 @@ function setup() {
   return { clock, dockNetwork, reservations };
 }
 
-// @doppel:req R3 -- reserve a bike for 10 minutes
-test('reserve holds a bike for 10 minutes', () => {
+// @doppel:req R3 -- reserve a bike for 15 minutes
+test('reserve holds a bike for 15 minutes', () => {
   const { reservations, dockNetwork } = setup();
   const r = reservations.reserve({ memberId: 'M1', dockId: 'D1' });
   assert.equal(r.ok, true);
+  assert.equal(RESERVATION_MS, 15 * 60 * 1000);
   assert.equal(r.reservation.expiresAt, RESERVATION_MS);
   assert.equal(dockNetwork.findBike('D1'), null);
 });
@@ -31,7 +32,7 @@ test('another member is refused the reserved bike; the owner gets it', () => {
 });
 
 // @doppel:req R3 -- an unused reservation expires
-test('reservation expires after 10 minutes', () => {
+test('reservation expires after 15 minutes', () => {
   const { reservations, dockNetwork, clock } = setup();
   reservations.reserve({ memberId: 'M1', dockId: 'D1' });
   clock.t = RESERVATION_MS;

@@ -1,5 +1,5 @@
 // @doppel:begin block=reservations req=R3 design=bike-share/riding
-export const RESERVATION_MS = 10 * 60 * 1000;
+export const RESERVATION_MS = 15 * 60 * 1000;
 
 export class Reservations {
   constructor({ dockNetwork, now = () => Date.now() }) {
@@ -19,7 +19,7 @@ export class Reservations {
     }
   }
 
-  // @doppel:req R3 -- reserve a bike at a dock for 10 minutes
+  // @doppel:req R3 -- reserve a bike at a dock for 15 minutes
   reserve({ memberId, dockId }) {
     this.expire();
     if (!this.dockNetwork.hasDock(dockId)) return { ok: false, reason: 'unknown dock' };

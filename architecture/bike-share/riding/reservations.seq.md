@@ -21,7 +21,7 @@ sequenceDiagram
     alt no bike or hold failed
       Reservations-->>HttpApi: refused, no bike available
     else held
-      Reservations-->>HttpApi: ok + reservation (expires in 10 minutes)
+      Reservations-->>HttpApi: ok + reservation (expires in 15 minutes)
     end
   end
 

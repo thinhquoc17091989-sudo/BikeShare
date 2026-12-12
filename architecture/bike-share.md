@@ -29,16 +29,16 @@ flowchart TD
   Access -->|accepted, new session, technician name, or refused 401| HttpApi
 ```
 
-| Element | Responsibility | Requirements | Status |
-|---|---|---|---|
-| DockTerminals | Outside card readers and locks at the stations; send unlock, return, reset requests and broken reports, each signed with the terminal's own key and sent over HTTPS; a technician reset also carries the technician's session | R6 R9 R11 R13 | approved |
-| StatusPage | Shows operators each dock's free slots and bikes (public/index.html with its own stylesheet) | R8 | approved |
-| TechnicianPage | Shows a login form first and nothing else until the technician has signed in; then lists reported slots and bikes and lets the technician mark each one fixed, sending the session with every request; shows the login again when the API answers 401 | R7 R12 R13 | approved |
-| HttpApi | Receives HTTP requests with Node's http module, validates them and routes them to Riding and Maintenance; serves the static pages; builds all parts at start-up; serves terminal routes (unlock, return, reset, broken report) over HTTPS only and passes each request to TerminalAuth first, answering 401 when it is refused; serves the technician login and passes the session to TechnicianAuth on slot reset and mark fixed, answering 401 without a valid session and handing the technician's name to Maintenance | R2 R3 R6 R7 R8 R9 R10 R11 R12 R13 R14 | approved |
-| Maintenance | Keeps the in-memory list of reported slots and bikes, records reports and out-of-order slots, marks them fixed and triggers slot resets; records on each fixed item the technician who marked it and the time | R1 R6 R7 R14 | approved |
-| Riding | Subsystem that runs rides, reservations, docks, pricing and billing | R1 R2 R3 R4 R5 | approved |
-| PaymentGateway | Outside gateway that charges the member's payment card | R5 | approved |
-| Access | Subsystem that checks who is calling: verifies dock terminal signatures and technician logins and sessions for the HTTP API | R9 R10 R11 R12 R13 | approved |
+| Element | Responsibility | Requirements | Status | Code |
+|---|---|---|---|---|
+| DockTerminals | Outside card readers and locks at the stations; send unlock, return, reset requests and broken reports, each signed with the terminal's own key and sent over HTTPS; a technician reset also carries the technician's session | R6 R9 R11 R13 | approved | - |
+| StatusPage | Shows operators each dock's free slots and bikes (public/index.html with its own stylesheet) | R8 | approved | - |
+| TechnicianPage | Shows a login form first and nothing else until the technician has signed in; then lists reported slots and bikes and lets the technician mark each one fixed, sending the session with every request; shows the login again when the API answers 401 | R7 R12 R13 | approved | - |
+| HttpApi | Receives HTTP requests with Node's http module, validates them and routes them to Riding and Maintenance; serves the static pages; builds all parts at start-up; serves terminal routes (unlock, return, reset, broken report) over HTTPS only and passes each request to TerminalAuth first, answering 401 when it is refused; serves the technician login and passes the session to TechnicianAuth on slot reset and mark fixed, answering 401 without a valid session and handing the technician's name to Maintenance | R2 R3 R6 R7 R8 R9 R10 R11 R12 R13 R14 | approved | bin/server.js, src/http-api.js, test/http-api.test.js |
+| Maintenance | Keeps the in-memory list of reported slots and bikes, records reports and out-of-order slots, marks them fixed and triggers slot resets; records on each fixed item the technician who marked it and the time | R1 R6 R7 R14 | approved | - |
+| Riding | Subsystem that runs rides, reservations, docks, pricing and billing | R1 R2 R3 R4 R5 | approved | - |
+| PaymentGateway | Outside gateway that charges the member's payment card | R5 | approved | - |
+| Access | Subsystem that checks who is calling: verifies dock terminal signatures and technician logins and sessions for the HTTP API | R9 R10 R11 R12 R13 | approved | - |
 
 | Requirement | Statement |
 |---|---|

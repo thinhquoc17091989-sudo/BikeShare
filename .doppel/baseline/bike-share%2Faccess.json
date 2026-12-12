@@ -1,13 +1,11 @@
 {
- "at": "2026-12-12T06:40:40.961Z",
- "head": "98e24aaf5cc1963641b76f4b1c3eb9c82af57dc0",
+ "at": "2026-12-12T06:45:30.085Z",
+ "head": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6",
  "files": {
-  "src/http-api.js": "4251904e7ab3eb49",
-  "src/terminal-auth.js": "b5e198f5a9da6d22",
-  "test/http-api.test.js": "75281c07cfad55fb",
-  "test/terminal-auth.test.js": "ac29d8fa45ccb954",
   "src/technician-auth.js": "bdfc5ef4119cb8f7",
-  "test/technician-auth.test.js": "e5fbbffae5a9769e"
+  "src/terminal-auth.js": "b5e198f5a9da6d22",
+  "test/technician-auth.test.js": "e5fbbffae5a9769e",
+  "test/terminal-auth.test.js": "ac29d8fa45ccb954"
  },
  "project": [
   "bin/seed-docks.js",
@@ -22,6 +20,7 @@
   "src/pricing.js",
   "src/reservations.js",
   "src/ride-service.js",
+  "src/technician-auth.js",
   "src/terminal-auth.js",
   "test/billing.test.js",
   "test/dock-network.test.js",
@@ -31,42 +30,24 @@
   "test/reservations.test.js",
   "test/ride-service.test.js",
   "test/status-page.test.js",
+  "test/technician-auth.test.js",
   "test/technician-page.test.js",
   "test/terminal-auth.test.js",
-  "trace.json",
-  "src/technician-auth.js",
-  "test/technician-auth.test.js"
+  "trace.json"
  ],
  "blocks": {
-  "http-api": "02fe1fba",
   "terminal-auth": "ef37f626",
   "technician-auth": "e05c5ded"
  },
  "config": true,
  "refs": {
-  "src/http-api.js": [
-   "src/billing.js",
-   "src/dock-network.js",
-   "src/maintenance.js",
-   "src/reservations.js",
-   "src/ride-service.js",
-   "src/terminal-auth.js"
-  ],
+  "src/technician-auth.js": [],
   "src/terminal-auth.js": [],
-  "test/http-api.test.js": [
-   "src/dock-network.js",
-   "src/http-api.js",
-   "src/terminal-auth.js"
+  "test/technician-auth.test.js": [
+   "src/technician-auth.js"
   ],
   "test/terminal-auth.test.js": [
    "src/terminal-auth.js"
-  ],
-  "src/technician-auth.js": [],
-  "test/technician-auth.test.js": [
-   "src/technician-auth.js"
   ]
- },
- "built": {
-  "technician-auth": "36c85f0e64a9ea844bf7e059b35e4f3226a0d94c"
  }
 }

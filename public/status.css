@@ -1,0 +1,8 @@
+/* @doppel:begin block=status-page req=R8 design=bike-share */
+body { font-family: sans-serif; margin: 2rem; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #ccc; padding: 0.3rem 0.8rem; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.none-free { background: #fdd; }
+#updated { color: #666; }
+/* @doppel:end block=status-page */

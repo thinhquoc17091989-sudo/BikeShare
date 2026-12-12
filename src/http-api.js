@@ -1,0 +1,127 @@
+// @doppel:begin block=http-api req=R2,R3,R6,R7,R8 design=bike-share
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DockNetwork } from './dock-network.js';
+import { Maintenance } from './maintenance.js';
+import { Reservations } from './reservations.js';
+import { Billing } from './billing.js';
+import { RideService } from './ride-service.js';
+
+const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+
+/** Builds every part and wires them together. */
+export function buildApp({ gateway, now } = {}) {
+  const maintenance = new Maintenance();
+  const dockNetwork = new DockNetwork({ onOutOfOrder: (d, s) => maintenance.slotOutOfOrder(d, s) });
+  maintenance.attach({
+    resetSlot: (d, s) => dockNetwork.resetSlot(d, s),
+    bikeFixed: (b) => dockNetwork.bikeFixed(b),
+  });
+  const reservations = new Reservations({ dockNetwork, now });
+  const billing = new Billing(gateway ? { gateway } : {});
+  const rideService = new RideService({ dockNetwork, reservations, billing, now });
+  return { maintenance, dockNetwork, reservations, billing, rideService };
+}
+
+function send(res, status, body) {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+}
+
+async function readJson(req) {
+  let raw = '';
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 100_000) throw new Error('body too large');
+  }
+  if (!raw) return {};
+  const value = JSON.parse(raw);
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('body must be an object');
+  return value;
+}
+
+const isStr = (v) => typeof v === 'string' && v.length > 0;
+
+async function serveStatic(pathname, res) {
+  const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
+  const file = normalize(join(PUBLIC_DIR, rel));
+  if (!file.startsWith(PUBLIC_DIR)) return send(res, 404, { error: 'not found' });
+  try {
+    const data = await readFile(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    res.end(data);
+  } catch {
+    send(res, 404, { error: 'not found' });
+  }
+}
+
+export function createServer(app = buildApp()) {
+  const { maintenance, dockNetwork, reservations, rideService } = app;
+  return http.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const path = url.pathname;
+      const route = `${req.method} ${path}`;
+
+      // @doppel:req R8 -- dock status for the status page
+      if (route === 'GET /api/docks') return send(res, 200, dockNetwork.status());
+      if (req.method === 'GET' && path.startsWith('/api/docks/')) {
+        const status = dockNetwork.status(decodeURIComponent(path.slice('/api/docks/'.length)));
+        return status ? send(res, 200, status) : send(res, 404, { error: 'unknown dock' });
+      }
+      // @doppel:req R7 -- technician list of reports
+      if (route === 'GET /api/reports') return send(res, 200, maintenance.list());
+
+      const fixed = /^\/api\/reports\/(\d+)\/fixed$/.exec(path);
+      if (req.method === 'POST' && fixed) {
+        // @doppel:req R7 -- mark a report fixed
+        return maintenance.markFixed(Number(fixed[1]))
+          ? send(res, 200, { ok: true })
+          : send(res, 404, { error: 'unknown or already fixed report' });
+      }
+
+      if (req.method === 'POST' && path.startsWith('/api/')) {
+        const body = await readJson(req);
+        switch (path) {
+          // @doppel:req R2,R3 -- unlock, return and reserve go to the ride parts
+          case '/api/unlock': {
+            if (!isStr(body.memberId) || !isStr(body.dockId)) return send(res, 400, { accepted: false, reason: 'memberId and dockId required' });
+            if (body.bikeId !== undefined && !isStr(body.bikeId)) return send(res, 400, { accepted: false, reason: 'bikeId must be text' });
+            const r = rideService.unlock(body);
+            return send(res, r.accepted ? 200 : 409, r);
+          }
+          case '/api/return': {
+            if (!isStr(body.rideId) || !isStr(body.dockId)) return send(res, 400, { accepted: false, reason: 'rideId and dockId required' });
+            const r = await rideService.end({ rideId: body.rideId, dockId: body.dockId, lockOk: body.lockOk !== false });
+            return send(res, r.accepted ? 200 : 409, r);
+          }
+          case '/api/reserve': {
+            if (!isStr(body.memberId) || !isStr(body.dockId)) return send(res, 400, { accepted: false, reason: 'memberId and dockId required' });
+            const r = reservations.reserve(body);
+            return send(res, r.ok ? 200 : 409, { accepted: r.ok, ...r });
+          }
+          // @doppel:req R6 -- terminal reset and broken reports go to Maintenance
+          case '/api/reset': {
+            if (!isStr(body.dockId) || !Number.isInteger(body.slot)) return send(res, 400, { accepted: false, reason: 'dockId and slot required' });
+            const ok = maintenance.resetSlot(body.dockId, body.slot);
+            return send(res, ok ? 200 : 409, { accepted: ok, ...(ok ? {} : { reason: 'slot is not out of order' }) });
+          }
+          case '/api/reports': {
+            const id = maintenance.report(body);
+            return id ? send(res, 200, { accepted: true, id }) : send(res, 400, { accepted: false, reason: 'invalid report' });
+          }
+        }
+        return send(res, 404, { error: 'not found' });
+      }
+
+      if (req.method === 'GET') return serveStatic(path, res);
+      return send(res, 404, { error: 'not found' });
+    } catch (err) {
+      return send(res, 400, { error: err.message });
+    }
+  });
+}
+// @doppel:end block=http-api

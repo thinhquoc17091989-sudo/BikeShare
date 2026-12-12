@@ -1,0 +1,129 @@
+{
+  "billing": {
+    "id": "billing",
+    "req": [
+      "R4",
+      "R5"
+    ],
+    "codePath": "src/billing.js",
+    "testPath": "test/billing.test.js",
+    "files": [
+      "src/billing.js",
+      "test/billing.test.js"
+    ],
+    "hash": "52e42ee2"
+  },
+  "dock-network": {
+    "id": "dock-network",
+    "req": [
+      "R1",
+      "R2",
+      "R8"
+    ],
+    "codePath": "src/dock-network.js",
+    "testPath": "test/dock-network.test.js",
+    "files": [
+      "src/dock-network.js",
+      "test/dock-network.test.js"
+    ],
+    "hash": "61534850"
+  },
+  "http-api": {
+    "id": "http-api",
+    "req": [
+      "R2",
+      "R3",
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "codePath": "src/http-api.js",
+    "testPath": "test/http-api.test.js",
+    "files": [
+      "src/http-api.js",
+      "test/http-api.test.js"
+    ],
+    "hash": "bf56f504"
+  },
+  "maintenance": {
+    "id": "maintenance",
+    "req": [
+      "R1",
+      "R6",
+      "R7"
+    ],
+    "codePath": "src/maintenance.js",
+    "testPath": "test/maintenance.test.js",
+    "files": [
+      "src/maintenance.js",
+      "test/maintenance.test.js"
+    ],
+    "hash": "9d655453"
+  },
+  "pricing": {
+    "id": "pricing",
+    "req": [
+      "R4"
+    ],
+    "codePath": "src/pricing.js",
+    "testPath": "test/pricing.test.js",
+    "files": [
+      "src/pricing.js",
+      "test/pricing.test.js"
+    ],
+    "hash": "0659ccb0"
+  },
+  "reservations": {
+    "id": "reservations",
+    "req": [
+      "R3"
+    ],
+    "codePath": "src/reservations.js",
+    "testPath": "test/reservations.test.js",
+    "files": [
+      "src/reservations.js",
+      "test/reservations.test.js"
+    ],
+    "hash": "a0c50b5e"
+  },
+  "ride-service": {
+    "id": "ride-service",
+    "req": [
+      "R2",
+      "R3"
+    ],
+    "codePath": "src/ride-service.js",
+    "testPath": "test/ride-service.test.js",
+    "files": [
+      "src/ride-service.js",
+      "test/ride-service.test.js"
+    ],
+    "hash": "3cd149a2"
+  },
+  "status-page": {
+    "id": "status-page",
+    "req": [
+      "R8"
+    ],
+    "codePath": "public/status-page.js",
+    "testPath": "test/status-page.test.js",
+    "files": [
+      "public/status-page.js",
+      "test/status-page.test.js"
+    ],
+    "hash": "b7784baa"
+  },
+  "technician-page": {
+    "id": "technician-page",
+    "req": [
+      "R7"
+    ],
+    "codePath": "public/technician-page.js",
+    "testPath": "test/technician-page.test.js",
+    "files": [
+      "public/technician-page.js",
+      "test/technician-page.test.js"
+    ],
+    "hash": "826dde1d"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "bike-share",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node bin/server.js",
+    "seed": "node bin/seed-docks.js",
+    "test": "node --test"
+  }
+}

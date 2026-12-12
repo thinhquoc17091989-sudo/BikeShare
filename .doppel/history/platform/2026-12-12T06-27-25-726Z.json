@@ -1,0 +1,13 @@
+{
+ "at": "2026-12-12T06:27:25.726Z",
+ "text": "# platform\n\n```mermaid\nflowchart TB\n  browsers[/Operator and technician browsers · Plain HTML and CSS pages with browser JavaScript/]\n  server[Bike share server · Node.js, ES modules, built-in http and https, node --test; state in memory]\n  terminals[[Dock terminals]]\n  gateway[[Payment gateway]]\n  browsers -->|status, reports · HTTP| server\n  terminals -->|signed unlock, return, reset, broken reports · HTTPS| server\n  server -->|charge · HTTPS| gateway\n```\n\n| Box | Kind | Built with | Holds | Why | Source | Status |\n|---|---|---|---|---|---|---|\n| browsers | client | Plain HTML and CSS pages with browser JavaScript | StatusPage, TechnicianPage | Small pages, no framework | prompt | approved |\n| server | runtime | Node.js, ES modules, built-in http and https, node --test; state in memory | HttpApi, TerminalAuth, Maintenance, Riding | Terminal traffic must use HTTPS; Node's built-in https and crypto cover TLS and HMAC-SHA256 with no new dependency. Terminal keys and the TLS certificate come from the environment | prompt | approved |\n| terminals | external | Card readers and locks at the stations | DockTerminals | Not ours to build; each holds its own signing key | prompt | approved |\n| gateway | external | Outside payment service | PaymentGateway | Not ours to build | prompt | approved |\n",
+ "head": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
+ "request": "Change request BIKE-2: dock terminals sign every request and use HTTPS.",
+ "why": "Adds Terminal auth (R9-R11): HTTP API passes each of the four terminal routes to it before routing; it verifies the per-terminal HMAC-SHA256 signature, the 60 second window and nonce replay, and refuses with 401. The terminal link and the server box move to HTTPS because plain HTTP lets a forged request unlock a bike on another member's card.",
+ "approved": {
+  "by": "Thinh Lam",
+  "at": "2026-12-12T06:28:35.815Z",
+  "head": "4fef3ad1bbcef528d8e07bfe753848274fbd5faa",
+  "exact": true
+ }
+}

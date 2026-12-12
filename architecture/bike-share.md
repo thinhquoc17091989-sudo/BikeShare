@@ -10,8 +10,10 @@ flowchart TD
   %% detail: bike-share/riding
   Riding[Riding]
   PaymentGateway[[Payment gateway]]
-  DockTerminals -->|unlock, return, reset, broken reports · HTTP| HttpApi
-  HttpApi -->|accepted or refused · HTTP| DockTerminals
+  %% type: request verifier
+  TerminalAuth[Terminal auth]
+  DockTerminals -->|signed unlock, return, reset, broken reports · HTTPS| HttpApi
+  HttpApi -->|accepted or refused · HTTPS| DockTerminals
   StatusPage -->|dock status request · HTTP| HttpApi
   HttpApi -->|free slots, bikes per dock · JSON| StatusPage
   TechnicianPage -->|list reports, mark fixed · HTTP| HttpApi
@@ -23,17 +25,20 @@ flowchart TD
   Maintenance -->|slot reset, bike fixed| Riding
   Riding -->|slot out of order| Maintenance
   Riding -->|charge ride · HTTPS| PaymentGateway
+  HttpApi -->|terminal id, method, path, timestamp, nonce, body, signature| TerminalAuth
+  TerminalAuth -->|accepted, or refused 401| HttpApi
 ```
 
 | Element | Responsibility | Requirements | Status |
 |---|---|---|---|
-| DockTerminals | Outside card readers and locks at the stations; send unlock, return, reset requests and broken reports | R2 R6 | approved |
+| DockTerminals | Outside card readers and locks at the stations; send unlock, return, reset requests and broken reports, each signed with the terminal's own key and sent over HTTPS | R6 R9 R11 | approved |
 | StatusPage | Shows operators each dock's free slots and bikes (public/index.html with its own stylesheet) | R8 | approved |
-| TechnicianPage | Lists reported slots and bikes and lets a technician mark each fixed | R7 | approved |
-| HttpApi | Receives HTTP requests with Node's http module, validates them and routes them to Riding and Maintenance; serves the static pages; builds all parts at start-up | R2 R3 R6 R7 R8 | approved |
+| TechnicianPage | Lists reported slots and bikes and lets a technician mark each one fixed | R7 | approved |
+| HttpApi | Receives HTTP requests with Node's http module, validates them and routes them to Riding and Maintenance; serves the static pages; builds all parts at start-up; serves terminal routes (unlock, return, reset, broken report) over HTTPS only and passes each request to TerminalAuth first, answering 401 when it is refused | R2 R3 R6 R7 R8 R9 R10 R11 | approved |
 | Maintenance | Keeps the in-memory list of reported slots and bikes, records reports and out-of-order slots, marks them fixed and triggers slot resets | R1 R6 R7 | approved |
 | Riding | Subsystem that runs rides, reservations, docks, pricing and billing | R1 R2 R3 R4 R5 | approved |
 | PaymentGateway | Outside gateway that charges the member's payment card | R5 | approved |
+| TerminalAuth | Verifies the HMAC-SHA256 signature of a terminal request (method, path, timestamp, nonce, body) with that terminal's key read from the environment; refuses a missing or wrong signature, a timestamp older than 60 seconds and a nonce already seen within that window | R9 R10 R11 | approved |
 
 | Requirement | Statement |
 |---|---|
@@ -45,3 +50,6 @@ flowchart TD
 | R6 | Dock terminals send unlock, return and technician reset requests and report broken slots or bikes. |
 | R7 | Technicians see the list of reported slots and bikes on a web page and mark each one fixed. |
 | R8 | Operators see each dock's free slots and bikes on a status web page; a command-line script seeds the docks for testing. |
+| R9 | Every dock terminal request (card unlock, return, technician reset, broken report) is signed with the terminal's own key using HMAC-SHA256 over method, path, timestamp, nonce and body. |
+| R10 | A terminal request that is unsigned, wrongly signed, older than 60 seconds or a replay of an earlier nonce is refused with 401. |
+| R11 | Terminal traffic uses HTTPS only. Terminal keys come from the environment, never from the repository. |

@@ -1,5 +1,6 @@
 // @doppel:begin block=http-api req=R2,R3,R6,R7,R8 design=bike-share
 import http from 'node:http';
+import https from 'node:https';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +9,7 @@ import { Maintenance } from './maintenance.js';
 import { Reservations } from './reservations.js';
 import { Billing } from './billing.js';
 import { RideService } from './ride-service.js';
+import { TerminalAuth } from './terminal-auth.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
@@ -31,17 +33,24 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-async function readJson(req) {
+async function readRaw(req) {
   let raw = '';
   for await (const chunk of req) {
     raw += chunk;
     if (raw.length > 100_000) throw new Error('body too large');
   }
+  return raw;
+}
+
+function parseJson(raw) {
   if (!raw) return {};
   const value = JSON.parse(raw);
   if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('body must be an object');
   return value;
 }
+
+// @doppel:req R6,R9,R11 -- routes the dock terminals call; signed and HTTPS only
+const TERMINAL_ROUTES = new Set(['POST /api/unlock', 'POST /api/return', 'POST /api/reset', 'POST /api/reports']);
 
 const isStr = (v) => typeof v === 'string' && v.length > 0;
 
@@ -58,9 +67,13 @@ async function serveStatic(pathname, res) {
   }
 }
 
-export function createServer(app = buildApp()) {
+/**
+ * Request handler. Terminal routes need a request over TLS and a valid signature.
+ * isSecure can be replaced in tests; by default it checks the socket is TLS.
+ */
+export function createHandler(app = buildApp(), { auth = new TerminalAuth(), isSecure = (req) => Boolean(req.socket.encrypted) } = {}) {
   const { maintenance, dockNetwork, reservations, rideService } = app;
-  return http.createServer(async (req, res) => {
+  return async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
@@ -84,7 +97,18 @@ export function createServer(app = buildApp()) {
       }
 
       if (req.method === 'POST' && path.startsWith('/api/')) {
-        const body = await readJson(req);
+        const raw = await readRaw(req);
+        // @doppel:req R9,R10,R11 -- terminal routes: HTTPS only, then TerminalAuth, 401 when refused
+        if (TERMINAL_ROUTES.has(route)) {
+          if (!isSecure(req)) return send(res, 403, { accepted: false, reason: 'HTTPS required' });
+          const h = req.headers;
+          const verdict = auth.verify({
+            terminalId: h['x-terminal-id'], method: req.method, path, timestamp: h['x-timestamp'],
+            nonce: h['x-nonce'], body: raw, signature: h['x-signature'],
+          });
+          if (!verdict.ok) return send(res, 401, { accepted: false, reason: verdict.reason });
+        }
+        const body = parseJson(raw);
         switch (path) {
           // @doppel:req R2,R3 -- unlock, return and reserve go to the ride parts
           case '/api/unlock': {
@@ -122,6 +146,15 @@ export function createServer(app = buildApp()) {
     } catch (err) {
       return send(res, 400, { error: err.message });
     }
-  });
+  };
+}
+
+export function createServer(app = buildApp(), options) {
+  return http.createServer(createHandler(app, options));
+}
+
+/** HTTPS server for dock terminals; key and cert come from the environment. */
+export function createTlsServer(app = buildApp(), tls, options) {
+  return https.createServer(tls, createHandler(app, options));
 }
 // @doppel:end block=http-api

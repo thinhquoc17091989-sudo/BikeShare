@@ -35,7 +35,10 @@
       "R3",
       "R6",
       "R7",
-      "R8"
+      "R8",
+      "R9",
+      "R10",
+      "R11"
     ],
     "codePath": "src/http-api.js",
     "testPath": "test/http-api.test.js",
@@ -43,7 +46,7 @@
       "src/http-api.js",
       "test/http-api.test.js"
     ],
-    "hash": "bf56f504"
+    "hash": "055a609a"
   },
   "maintenance": {
     "id": "maintenance",
@@ -125,5 +128,20 @@
       "test/technician-page.test.js"
     ],
     "hash": "826dde1d"
+  },
+  "terminal-auth": {
+    "id": "terminal-auth",
+    "req": [
+      "R9",
+      "R10",
+      "R11"
+    ],
+    "codePath": "src/terminal-auth.js",
+    "testPath": "test/terminal-auth.test.js",
+    "files": [
+      "src/terminal-auth.js",
+      "test/terminal-auth.test.js"
+    ],
+    "hash": "ef37f626"
   }
 }

@@ -1,7 +1,0 @@
-{
- "at": "2026-12-12T06:46:44.708Z",
- "text": "# bike-share/riding/dock-network.state\n\n```mermaid\nstateDiagram-v2\n  %% id: free\n  %% at: const slots = Array.from({ length: slotsPerDock }, () => ({ state: 'free', bikeId: null, failures: 0 }));\n  %% req: R2\n  Free\n  %% id: bike\n  %% at: s.state = 'bike';\n  %% req: R15\n  Bike\n  %% id: out-of-order\n  %% at: s.state = 'out_of_order';\n  %% req: R1\n  OutOfOrder\n\n  [*] --> Free: dock created\n  Free --> Bike: placeBike\n  Free --> Bike: lock succeeds, failures reset to 0, battery level stored when given\n  Free --> Free: lock fails, failures below 3\n  Free --> OutOfOrder: lock fails, third failure\n  Bike --> Bike: reportBattery, level 0 to 100 stored\n  Bike --> Free: release\n  OutOfOrder --> Free: resetSlot, failures reset to 0\n```\n",
- "head": "4ebc38cd9b02fe9b6266b9544048d45ca3c88fa6",
- "request": "Change request BIKE-4: show each dock's bike battery level on the status page.",
- "why": "Adds battery levels (R15, R16): terminals send a 0-100 level on return and in a signed 10-minute report (new route POST /api/battery); HTTP API answers 400 outside 0-100; Dock network stores the level per bike and counts docked bikes below 20 % as a new lowBattery field; Status page shows a 'low battery' column. R8 reworded. Dock network's sequence and state views updated."
-}

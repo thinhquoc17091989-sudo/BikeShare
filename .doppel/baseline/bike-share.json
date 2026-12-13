@@ -83,6 +83,9 @@
   ]
  },
  "built": {
-  "http-api": "b69cf553d10fd11f6815343a9427fe05b01e0085"
+  "http-api": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "status-page": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "technician-page": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "maintenance": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5"
  }
 }

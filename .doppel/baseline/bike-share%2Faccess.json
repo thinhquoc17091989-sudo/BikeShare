@@ -6,8 +6,8 @@
   "src/terminal-auth.js": "b5e198f5a9da6d22",
   "test/technician-auth.test.js": "e5fbbffae5a9769e",
   "test/terminal-auth.test.js": "ac29d8fa45ccb954",
-  "src/http-api.js": "2bfd3f477e1f6e75",
-  "test/http-api.test.js": "95ef5b32b2fbb0e0"
+  "src/http-api.js": "edf105c0bbe839ee",
+  "test/http-api.test.js": "2c44053603bd3a13"
  },
  "project": [
   "bin/seed-docks.js",
@@ -56,6 +56,7 @@
    "src/billing.js",
    "src/dock-network.js",
    "src/maintenance.js",
+   "src/reservation-settings.js",
    "src/reservations.js",
    "src/ride-service.js",
    "src/technician-auth.js",
@@ -69,7 +70,7 @@
   ]
  },
  "built": {
-  "http-api": "e8bfdd095682095aa251d7d5d2e7b2aaf4c74f9a",
+  "http-api": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
   "terminal-auth": "e8bfdd095682095aa251d7d5d2e7b2aaf4c74f9a"
  }
 }

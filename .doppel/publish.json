@@ -1,0 +1,11 @@
+{
+  "target": "confluence",
+  "auto": true,
+  "confluence": {
+    "label": "phase-advisor-architecture",
+    "site": "one-atlas-ibep.atlassian.net",
+    "space": "BIKE",
+    "parentId": "9797633",
+    "title": "Bike Share architecture"
+  }
+}

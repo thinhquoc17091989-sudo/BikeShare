@@ -6,15 +6,19 @@
   "src/billing.js": "990cc6b4c99f3084",
   "src/dock-network.js": "34d09796e4ebbce3",
   "src/pricing.js": "5f921eb1085fee7c",
-  "src/reservations.js": "363e17eed98c88d1",
+  "src/reservations.js": "2b62577cd095644b",
   "src/ride-service.js": "b6d77a39a737ccad",
   "test/billing.test.js": "1bd4bff36843bf4d",
   "test/dock-network.test.js": "b239f2e20d022cc3",
   "test/pricing.test.js": "acce9eac8b572953",
-  "test/reservations.test.js": "467d7028dcd0b67c",
+  "test/reservations.test.js": "517aaef530bb0de4",
   "test/ride-service.test.js": "81aa050c9fe3e33b",
   "src/reservation-settings.js": "22f2e5679913b5cb",
-  "test/reservation-settings.test.js": "78fae6b8c173c147"
+  "test/reservation-settings.test.js": "78fae6b8c173c147",
+  "src/http-api.js": "edf105c0bbe839ee",
+  "src/maintenance.js": "d70748458f7f6206",
+  "test/http-api.test.js": "2c44053603bd3a13",
+  "test/maintenance.test.js": "df9a8faa64c6c056"
  },
  "project": [
   "bin/seed-docks.js",
@@ -48,11 +52,13 @@
  ],
  "blocks": {
   "ride-service": "ee396286",
-  "reservations": "a0c50b5e",
+  "reservations": "26385720",
   "dock-network": "a021b14f",
   "pricing": "0659ccb0",
   "billing": "52e42ee2",
-  "reservation-settings": "bf64282a"
+  "reservation-settings": "bf64282a",
+  "http-api": "02fe1fba",
+  "maintenance": "cbffeabd"
  },
  "config": true,
  "refs": {
@@ -68,7 +74,8 @@
   ],
   "src/pricing.js": [],
   "src/reservations.js": [
-   "src/dock-network.js"
+   "src/dock-network.js",
+   "src/reservation-settings.js"
   ],
   "src/ride-service.js": [
    "src/dock-network.js"
@@ -85,6 +92,7 @@
   ],
   "test/reservations.test.js": [
    "src/dock-network.js",
+   "src/reservation-settings.js",
    "src/reservations.js"
   ],
   "test/ride-service.test.js": [
@@ -98,9 +106,36 @@
   "test/reservation-settings.test.js": [
    "src/dock-network.js",
    "src/reservation-settings.js"
+  ],
+  "src/http-api.js": [
+   "src/billing.js",
+   "src/dock-network.js",
+   "src/maintenance.js",
+   "src/reservation-settings.js",
+   "src/reservations.js",
+   "src/ride-service.js",
+   "src/technician-auth.js",
+   "src/terminal-auth.js"
+  ],
+  "src/maintenance.js": [],
+  "test/http-api.test.js": [
+   "src/dock-network.js",
+   "src/http-api.js",
+   "src/technician-auth.js",
+   "src/terminal-auth.js"
+  ],
+  "test/maintenance.test.js": [
+   "src/dock-network.js",
+   "src/http-api.js",
+   "src/maintenance.js"
   ]
  },
  "built": {
-  "reservation-settings": "b69cf553d10fd11f6815343a9427fe05b01e0085"
+  "reservation-settings": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "reservations": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "http-api": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "maintenance": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "ride-service": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
+  "pricing": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5"
  }
 }

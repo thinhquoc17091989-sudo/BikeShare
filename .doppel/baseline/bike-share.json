@@ -1,6 +1,6 @@
 {
- "at": "2026-12-12T07:12:17.749Z",
- "head": "e8bfdd095682095aa251d7d5d2e7b2aaf4c74f9a",
+ "at": "2026-12-13T07:15:59.770Z",
+ "head": "87e7028977e509496282cbd4871b30d8d5ac1af6",
  "files": {
   "bin/server.js": "4eddd79f7bd55d71",
   "public/status-page.js": "8eb27906c8941b10",
@@ -23,6 +23,7 @@
   "src/http-api.js",
   "src/maintenance.js",
   "src/pricing.js",
+  "src/reservation-settings.js",
   "src/reservations.js",
   "src/ride-service.js",
   "src/technician-auth.js",
@@ -32,6 +33,7 @@
   "test/http-api.test.js",
   "test/maintenance.test.js",
   "test/pricing.test.js",
+  "test/reservation-settings.test.js",
   "test/reservations.test.js",
   "test/ride-service.test.js",
   "test/status-page.test.js",
@@ -81,11 +83,5 @@
   "test/technician-page.test.js": [
    "public/technician-page.js"
   ]
- },
- "built": {
-  "http-api": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
-  "status-page": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
-  "technician-page": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5",
-  "maintenance": "57558573eb8bfe2aed11f4fe5fbd72379b23afe5"
  }
 }

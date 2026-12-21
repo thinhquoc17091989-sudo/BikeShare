@@ -110,6 +110,43 @@
      "hash": "f031dbc562f62196fe62319f856b4820e7f513ab53b628cd9f5890ea9af6b1b1"
     }
    ]
+  },
+  {
+   "at": "2026-12-13T07:16:38.464Z",
+   "trigger": "cli",
+   "ok": true,
+   "site": "one-atlas-ibep.atlassian.net",
+   "space": "BIKE",
+   "pages": [
+    {
+     "title": "Bike Share architecture",
+     "view": null,
+     "id": "9797633",
+     "version": 4,
+     "hash": "a04d72bd53314ade4b29b008caa7f491dc4ddd5800c44df8eb1d0b9b4b82db7d"
+    },
+    {
+     "title": "Bike Share architecture · bike-share",
+     "view": "bike-share",
+     "id": "9863169",
+     "version": 4,
+     "hash": "439b45e3b1d5e17868c268d0e36977ba0cd765210617ff21fd05615d8fbedc5e"
+    },
+    {
+     "title": "Bike Share architecture · bike-share/access",
+     "view": "bike-share/access",
+     "id": "11337729",
+     "version": 3,
+     "hash": "5847d8624120695fbc714158103d1de3fb61df5cf0e96b5865429a7b9dcfe29e"
+    },
+    {
+     "title": "Bike Share architecture · bike-share/riding",
+     "view": "bike-share/riding",
+     "id": "9961473",
+     "version": 4,
+     "hash": "ae5d2df1275967212871a1874babdc4e23a143c5857b71f86d66c22c47a09dd3"
+    }
+   ]
   }
  ]
 }
